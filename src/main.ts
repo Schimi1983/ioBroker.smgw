@@ -51,7 +51,7 @@ function seriesKind(obis: string): SeriesKind | null {
         return { key: 'export', unit: 'kWh', energyRole: 'value.energy.produced', powerRole: 'value.power.produced' };
     }
     if (/^7-\d+:3\.[01]\.0(\*\d+)?$/.test(obis)) {
-        return { key: 'gas', unit: 'm³', energyRole: 'value' };
+        return { key: 'gas', unit: 'm³', energyRole: 'value.energy' };
     }
     return null;
 }
