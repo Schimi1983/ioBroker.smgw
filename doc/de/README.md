@@ -30,6 +30,7 @@ Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller 
 
    ![Zähler, Gateway mit HAN-Buchse, Router und ioBroker](../connection.svg)
 3. Die **IP-Adresse** des Gateways. PPC-Gateways nutzen oft die feste Adresse `192.168.100.100`. Nutzt dein Heimnetz andere Adressen, gib dem ioBroker-Rechner eine zweite Adresse aus `192.168.100.x` oder richte in deinem Router eine Route ein. Vergibt dein Router dem Gateway eine Adresse, nimm diese.
+4. **ioBroker** mit Node.js 22 oder neuer, js-controller 6.0.11 oder neuer und Admin 7.6.20 oder neuer.
 
 So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort.
 

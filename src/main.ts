@@ -99,6 +99,9 @@ class Smgw extends utils.Adapter {
     private stageTimer: ioBroker.Timeout | undefined;
     private intervalMin = 15;
     private busy = false;
+    /** HAN session of a running poll */
+    private session: SmgwSession | null = null;
+    private unloading = false;
     private failures = 0;
     private stageWord = 'stage';
     private readonly series = new Map<string, Series>();
@@ -140,12 +143,30 @@ class Smgw extends utils.Adapter {
      * @param callback must be called when done
      */
     private onUnload(callback: () => void): void {
+        this.unloading = true;
         try {
             this.clearTimeout(this.pollTimer);
             this.clearTimeout(this.stageTimer);
-        } finally {
-            callback();
+        } catch {
+            // stopping anyway
         }
+        // The gateway allows one session at a time: log out a running poll so that TRuDI works right away.
+        const session = this.session;
+        if (!session) {
+            callback();
+            return;
+        }
+        let guard: NodeJS.Timeout | undefined;
+        const finish = (): void => {
+            if (guard) {
+                clearTimeout(guard);
+                guard = undefined;
+                callback();
+            }
+        };
+        // A plain timer: the adapter's own timers are already being cleared while it stops.
+        guard = setTimeout(finish, 2_000);
+        void session.logout().finally(finish);
     }
 
     /**
@@ -175,6 +196,7 @@ class Smgw extends utils.Adapter {
             password: this.config.password,
             timeoutMs: REQUEST_TIMEOUT_MS,
         });
+        this.session = session;
         let pause = 0;
         let stop = false;
         try {
@@ -199,6 +221,9 @@ class Smgw extends utils.Adapter {
             this.failures = 0;
             await this.setState('info.connection', true, true);
         } catch (err) {
+            if (this.unloading) {
+                return;
+            }
             await this.setState('info.connection', false, true);
             const e = err instanceof GatewayError ? err : new GatewayError('protocol', String(err));
             this.failures++;
@@ -218,7 +243,11 @@ class Smgw extends utils.Adapter {
             }
         } finally {
             await session.logout();
+            this.session = null;
             this.busy = false;
+        }
+        if (this.unloading) {
+            return;
         }
         if (!stop) {
             this.scheduleNext(pause);

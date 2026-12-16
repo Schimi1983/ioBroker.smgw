@@ -37,6 +37,7 @@ Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can
 
    ![Meter, gateway with HAN socket, router and ioBroker](doc/connection.svg)
 3. The **IP address** of the gateway. PPC gateways often use the fixed address `192.168.100.100`. If your home network uses other addresses, give the ioBroker host a second address in `192.168.100.x` or add a route in your router. If your router assigns an address to the gateway, use that one.
+4. **ioBroker** with Node.js 22 or newer, js-controller 6.0.11 or newer and Admin 7.6.20 or newer.
 
 Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password.
 
@@ -99,6 +100,8 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 ### 0.0.1 (2026-12-16)
 
 - (Schimi1983) First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
+
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 ## License
 
