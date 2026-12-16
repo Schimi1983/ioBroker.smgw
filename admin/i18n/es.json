@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Conexión con la pasarela del contador inteligente",
+    "header_polling": "Con qué frecuencia leer",
+    "header_support": "Apoyar el desarrollo",
+    "help_gatewayType": "Figura en el frontal de la pasarela",
+    "help_host": "Dirección IP de la toma HAN, p. ej. 192.168.100.100 (predeterminada en PPC) o la que le asignó el router",
+    "help_interval": "La pasarela guarda un valor nuevo cada 15 minutos. Los cuartos de hora perdidos se recuperan después con su propia hora, así que leer con menos frecuencia no pierde nada. Si la pasarela bloquea el acceso, elija un intervalo mayor.",
+    "help_password": "Se guarda cifrada. Varias contraseñas erróneas bloquean el acceso HAN durante un tiempo, por eso el adaptador se detiene tras un inicio de sesión rechazado.",
+    "help_username": "De la carta de su operador de medida (los mismos datos que para TRuDI)",
+    "label_gatewayType": "Fabricante de la pasarela",
+    "label_host": "Dirección de la pasarela",
+    "label_interval": "Leer la pasarela",
+    "label_password": "Contraseña HAN",
+    "label_username": "Usuario HAN",
+    "link_guide": "Abrir la guía",
+    "link_paypal": "Donar con PayPal",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "cada 15 minutos",
+    "option_30": "cada 30 minutos",
+    "option_60": "cada hora",
+    "text_intro": "Su pasarela tiene una toma para la red doméstica (HAN). A través de ella este adaptador lee los valores que guarda la pasarela: lecturas del contador cada 15 minutos y, si la tiene, la tarifa variable. Necesita un cable de red de la toma HAN al router y los datos de acceso HAN (usuario y contraseña) de su operador de medida.",
+    "text_network": "Nota: las pasarelas PPC usan a menudo la dirección fija 192.168.100.100 en la toma HAN. Si su red usa otras direcciones, el equipo de ioBroker necesita una segunda dirección en 192.168.100.x o el router una ruta hacia ella. La pasarela solo admite un inicio de sesión a la vez: mientras TRuDI esté abierto, el adaptador espera a la siguiente lectura."
+}

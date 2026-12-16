@@ -1,0 +1,155 @@
+{
+  "common": {
+    "name": "smgw",
+    "version": "0.0.1",
+    "news": {
+      "0.0.1": {
+        "en": "First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways",
+        "de": "Erste Version: Zählerstände, Viertelstunden-Leistung, Tages- und Monatsverbrauch und der zeitvariable Tarif von PPC-Smart-Meter-Gateways",
+        "ru": "Первая версия: показания счётчика, мощность за четверть часа, суточное и месячное потребление и тариф по времени суток для шлюзов PPC",
+        "pt": "Primeira versão: leituras do contador, potência por quarto de hora, consumo diário e mensal e a tarifa variável dos gateways PPC",
+        "nl": "Eerste versie: meterstanden, kwartiervermogen, dag- en maandverbruik en het tijdsafhankelijke tarief van PPC-slimme-metergateways",
+        "fr": "Première version : index du compteur, puissance par quart d’heure, consommation journalière et mensuelle et tarif variable des passerelles PPC",
+        "it": "Prima versione: letture del contatore, potenza per quarto d’ora, consumo giornaliero e mensile e tariffa variabile dei gateway PPC",
+        "es": "Primera versión: lecturas del contador, potencia por cuarto de hora, consumo diario y mensual y tarifa variable de las pasarelas PPC",
+        "pl": "Pierwsza wersja: stany licznika, moc kwadransowa, zużycie dzienne i miesięczne oraz taryfa zmienna w czasie bram PPC",
+        "uk": "Перша версія: показання лічильника, потужність за чверть години, добове та місячне споживання й тариф залежно від часу для шлюзів PPC",
+        "zh-cn": "首个版本：PPC 智能电表网关的电表读数、一刻钟功率、日/月用电量和分时电价"
+      }
+    },
+    "titleLang": {
+      "en": "Smart meter gateway (HAN)",
+      "de": "Smart-Meter-Gateway (HAN)",
+      "ru": "Шлюз умного счётчика (HAN)",
+      "pt": "Gateway de contador inteligente (HAN)",
+      "nl": "Slimme-metergateway (HAN)",
+      "fr": "Passerelle de compteur intelligent (HAN)",
+      "it": "Gateway contatore intelligente (HAN)",
+      "es": "Pasarela de contador inteligente (HAN)",
+      "pl": "Brama licznika inteligentnego (HAN)",
+      "uk": "Шлюз розумного лічильника (HAN)",
+      "zh-cn": "智能电表网关 (HAN)"
+    },
+    "desc": {
+      "en": "Reads meter readings, quarter-hour power and the time-variable tariff from your smart meter gateway over the local HAN interface",
+      "de": "Liest Zählerstände, Viertelstunden-Leistung und den zeitvariablen Tarif über die lokale HAN-Schnittstelle aus deinem Smart-Meter-Gateway",
+      "ru": "Считывает показания счётчика, мощность за четверть часа и тариф по времени суток из шлюза умного счётчика через локальный интерфейс HAN",
+      "pt": "Lê leituras do contador, potência por quarto de hora e a tarifa variável do gateway do contador inteligente pela interface HAN local",
+      "nl": "Leest meterstanden, kwartiervermogen en het tijdsafhankelijke tarief uit uw slimme-metergateway via de lokale HAN-interface",
+      "fr": "Lit l’index du compteur, la puissance par quart d’heure et le tarif variable de votre passerelle de compteur intelligent via l’interface HAN locale",
+      "it": "Legge letture del contatore, potenza per quarto d’ora e tariffa variabile dal gateway del contatore intelligente tramite l’interfaccia HAN locale",
+      "es": "Lee las lecturas del contador, la potencia por cuarto de hora y la tarifa variable de su pasarela de contador inteligente mediante la interfaz HAN local",
+      "pl": "Odczytuje stany licznika, moc kwadransową i taryfę zmienną w czasie z bramy licznika inteligentnego przez lokalny interfejs HAN",
+      "uk": "Зчитує показання лічильника, потужність за чверть години й тариф залежно від часу зі шлюзу розумного лічильника через локальний інтерфейс HAN",
+      "zh-cn": "通过本地 HAN 接口从智能电表网关读取电表读数、一刻钟功率和分时电价"
+    },
+    "authors": [
+      "Schimi <github@world-mg.de>"
+    ],
+    "keywords": [
+      "smgw",
+      "smart meter gateway",
+      "smart meter",
+      "HAN",
+      "PPC",
+      "TAF-7",
+      "TAF-2",
+      "Stromzähler"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "smgw.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/Schimi1983/ioBroker.smgw/main/admin/smgw.png",
+    "nogit": true,
+    "readme": "https://github.com/Schimi1983/ioBroker.smgw/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "doc/de/README.md"
+    },
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "energy",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "poll",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
+  },
+  "encryptedNative": [
+    "password"
+  ],
+  "protectedNative": [
+    "password"
+  ],
+  "native": {
+    "gatewayType": "ppc",
+    "host": "",
+    "username": "",
+    "password": "",
+    "interval": 15
+  },
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Informationen",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": {
+          "en": "Last reading of the gateway succeeded",
+          "de": "Letztes Auslesen des Gateways erfolgreich",
+          "ru": "Последнее чтение шлюза успешно",
+          "pt": "Última leitura do gateway bem-sucedida",
+          "nl": "Laatste uitlezing van de gateway gelukt",
+          "fr": "Dernière lecture de la passerelle réussie",
+          "it": "Ultima lettura del gateway riuscita",
+          "es": "Última lectura de la pasarela correcta",
+          "pl": "Ostatni odczyt bramy udany",
+          "uk": "Останнє зчитування шлюзу успішне",
+          "zh-cn": "上次读取网关成功"
+        },
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
+}

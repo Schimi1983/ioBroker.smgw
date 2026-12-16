@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Connessione al gateway del contatore intelligente",
+    "header_polling": "Frequenza di lettura",
+    "header_support": "Sostieni lo sviluppo",
+    "help_gatewayType": "Indicato sul frontale del gateway",
+    "help_host": "Indirizzo IP della presa HAN, ad es. 192.168.100.100 (predefinito PPC) o l’indirizzo assegnato dal router",
+    "help_interval": "Il gateway memorizza un nuovo valore ogni 15 minuti. I quarti d’ora persi vengono recuperati più tardi con il loro orario, quindi leggere meno spesso non fa perdere nulla. Se il gateway blocca l’accesso, scegli un intervallo più lungo.",
+    "help_password": "Memorizzata cifrata. Più password errate bloccano l’accesso HAN per un po’, quindi l’adattatore si ferma dopo un accesso rifiutato.",
+    "help_username": "Dalla lettera dell’operatore di misura (gli stessi dati di TRuDI)",
+    "label_gatewayType": "Produttore del gateway",
+    "label_host": "Indirizzo del gateway",
+    "label_interval": "Leggere il gateway",
+    "label_password": "Password HAN",
+    "label_username": "Nome utente HAN",
+    "link_guide": "Apri la guida",
+    "link_paypal": "Dona con PayPal",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "ogni 15 minuti",
+    "option_30": "ogni 30 minuti",
+    "option_60": "ogni ora",
+    "text_intro": "Il gateway ha una presa per la rete di casa (HAN). Attraverso di essa questo adattatore legge i valori memorizzati dal gateway: letture del contatore ogni 15 minuti e, se presente, la tariffa variabile. Servono un cavo di rete dalla presa HAN al router e i dati di accesso HAN (nome utente e password) forniti dall’operatore di misura.",
+    "text_network": "Nota: i gateway PPC usano spesso l’indirizzo fisso 192.168.100.100 sulla presa HAN. Se la rete di casa usa altri indirizzi, l’host di ioBroker ha bisogno di un secondo indirizzo in 192.168.100.x oppure il router di una rotta. Il gateway consente un solo accesso alla volta: finché TRuDI è aperto, l’adattatore attende la lettura successiva."
+}

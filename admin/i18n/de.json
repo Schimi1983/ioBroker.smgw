@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Verbindung zum Smart-Meter-Gateway",
+    "header_polling": "Wie oft auslesen",
+    "header_support": "Entwicklung unterstützen",
+    "help_gatewayType": "Steht vorn auf dem Gateway",
+    "help_host": "IP-Adresse der HAN-Buchse, z. B. 192.168.100.100 (PPC-Standard) oder die Adresse, die dein Router vergeben hat",
+    "help_interval": "Das Gateway speichert alle 15 Minuten einen neuen Wert. Verpasste Viertelstunden werden später mit ihrer eigenen Uhrzeit nachgeholt, seltener auslesen verliert also nichts. Sperrt das Gateway den Zugang, wähle einen längeren Abstand.",
+    "help_password": "Wird verschlüsselt gespeichert. Mehrere falsche Passwörter sperren den HAN-Zugang eine Zeit lang, daher hört der Adapter nach einer abgelehnten Anmeldung auf.",
+    "help_username": "Aus dem Schreiben deines Messstellenbetreibers (dieselben Daten wie für TRuDI)",
+    "label_gatewayType": "Hersteller des Gateways",
+    "label_host": "Adresse des Gateways",
+    "label_interval": "Gateway auslesen",
+    "label_password": "HAN-Passwort",
+    "label_username": "HAN-Benutzername",
+    "link_guide": "Zur Anleitung",
+    "link_paypal": "Per PayPal spenden",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "alle 15 Minuten",
+    "option_30": "alle 30 Minuten",
+    "option_60": "jede Stunde",
+    "text_intro": "Dein Smart-Meter-Gateway hat eine Buchse für dein Heimnetz (HAN). Darüber liest dieser Adapter die Werte, die das Gateway speichert: Zählerstände alle 15 Minuten und, falls vorhanden, den zeitvariablen Tarif. Du brauchst ein Netzwerkkabel von der HAN-Buchse zu deinem Router und die HAN-Zugangsdaten (Benutzername und Passwort) von deinem Messstellenbetreiber.",
+    "text_network": "Hinweis: PPC-Gateways nutzen an der HAN-Buchse oft die feste Adresse 192.168.100.100. Nutzt dein Heimnetz andere Adressen, braucht der ioBroker-Rechner eine zweite Adresse aus 192.168.100.x oder dein Router eine Route dorthin. Das Gateway erlaubt nur eine Anmeldung gleichzeitig: Solange TRuDI geöffnet ist, wartet der Adapter bis zum nächsten Abruf."
+}

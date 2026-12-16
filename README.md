@@ -1,0 +1,115 @@
+![Logo](admin/smgw.png)
+
+# ioBroker.smgw
+
+[![NPM version](https://img.shields.io/npm/v/iobroker.smgw.svg)](https://www.npmjs.com/package/iobroker.smgw)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.smgw.svg)](https://www.npmjs.com/package/iobroker.smgw)
+![Number of Installations](https://iobroker.live/badges/smgw-installed.svg)
+[![Test and Release](https://github.com/Schimi1983/ioBroker.smgw/workflows/Test%20and%20Release/badge.svg)](https://github.com/Schimi1983/ioBroker.smgw/actions/workflows/test-and-release.yml)
+
+**Deutsche Anleitung: [doc/de/README.md](doc/de/README.md)**
+
+## What this adapter does
+
+German households with an intelligent metering system (iMSys) have a **smart meter gateway** next to their electricity meter. The gateway stores the meter reading every 15 minutes and sends it to the meter operator. Through its home network socket (**HAN**) you may read these values yourself.
+
+This adapter reads them into ioBroker:
+
+- **Meter reading** (import, and feed-in if your gateway provides it), each value with the time the gateway measured it
+- **Average power of every quarter hour**, calculated from two readings
+- **Consumption today, yesterday and this month**
+- **Time-variable tariff** (TAF-2, e.g. time-variable grid fees): current stage, today's time windows and consumption per stage
+- Gas meters connected to the same gateway (meter reading, today, yesterday, month)
+
+Missed quarter hours are fetched later and written with their own time, so history adapters (History, SQL, InfluxDB) get gap-free 15-minute data even if you read only once an hour.
+
+**Not possible:** live power in seconds. The gateway only stores quarter-hour values. For live values you need an optical reading head on the meter (e.g. with the [smartmeter adapter](https://github.com/Apollon77/ioBroker.smartmeter)) or a device such as the Tibber Pulse.
+
+Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can be added on request if someone can test them; for Theben CONEXA there are already the adapters `conexa` and `theben-smgw`.
+
+## What you need
+
+1. **HAN access data** (user name and password) from your meter operator (Messstellenbetreiber). Often they are the same as for the TRuDI software. If you do not have them, ask your meter operator for "HAN-Zugang für Letztverbraucher".
+2. A **network cable** from the HAN socket of the gateway to your router or switch.
+3. The **IP address** of the gateway. PPC gateways often use the fixed address `192.168.100.100`. If your home network uses other addresses, give the ioBroker host a second address in `192.168.100.x` or add a route in your router. If your router assigns an address to the gateway, use that one.
+
+Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password.
+
+## Settings
+
+| Setting | Meaning |
+| --- | --- |
+| Manufacturer | Manufacturer of the gateway (printed on the front) |
+| Address of the gateway | IP address or host name, e.g. `192.168.100.100` |
+| HAN user name / password | From your meter operator. The password is stored encrypted. |
+| Read the gateway | Every 15 minutes (default), every 30 minutes or every hour |
+
+**Important:** several wrong passwords lock the HAN access of the gateway for a while. After a rejected login the adapter therefore stops reading and reports this in the log. Correct the access data and save; the adapter then starts again.
+
+The gateway allows only **one login at a time**. While TRuDI or a browser is logged in, the adapter cannot read and tries again at the next interval. Nothing is lost.
+
+## Data points
+
+Below `smgw.0` (`<meter>` is the meter number, e.g. `1abc0012345678`):
+
+| Data point | Meaning |
+| --- | --- |
+| `<meter>.import.total` | Meter reading import in kWh, time stamp of the gateway |
+| `<meter>.import.power` | Average power of the last quarter hour in W |
+| `<meter>.import.today` / `.yesterday` / `.month` | Consumption in kWh |
+| `<meter>.export.*` | The same for feed-in, only if the gateway provides it |
+| `<meter>.gas.*` | Gas meter in m³ (meter reading, today, yesterday, month) |
+| `tariff.current` | Current tariff stage (only with a time-variable tariff) |
+| `tariff.schedule` | Time windows of today, e.g. `00:00-06:00 stage 3, 06:00-17:00 stage 2, …` |
+| `tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
+| `info.connection` | Last reading succeeded |
+| `info.firmware` | Firmware of the gateway |
+| `info.lastSync` | Last contact of the gateway with the meter operator |
+
+Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it.
+
+## Troubleshooting
+
+- **No connection:** check the address and whether ioBroker can reach it (see "What you need", point 3).
+- **"rejected the HAN user name or password":** check the access data. If they are correct, the meter operator may have to activate the HAN access.
+- **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
+- **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
+
+## Changelog
+
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+
+### 0.0.1 (2026-12-16)
+
+- First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
+
+## Support
+
+If you like this adapter, you can support its development via [GitHub Sponsors](https://github.com/sponsors/Schimi1983) or [PayPal](https://paypal.me/Schimi1983).
+
+## License
+
+MIT License
+
+Copyright (c) 2026 Schimi <github@world-mg.de>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

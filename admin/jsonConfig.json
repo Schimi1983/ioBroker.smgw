@@ -1,0 +1,176 @@
+{
+    "i18n": true,
+    "type": "panel",
+    "items": {
+        "_hGateway": {
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "type": "header",
+            "size": 4,
+            "text": "header_gateway"
+        },
+        "_tIntro": {
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "type": "staticText",
+            "text": "text_intro",
+            "newLine": true
+        },
+        "gatewayType": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "select",
+            "label": "label_gatewayType",
+            "help": "help_gatewayType",
+            "options": [
+                {
+                    "label": "PPC (Power Plus Communications)",
+                    "value": "ppc"
+                }
+            ],
+            "newLine": true
+        },
+        "host": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "text",
+            "label": "label_host",
+            "help": "help_host",
+            "placeholder": "192.168.100.100",
+            "newLine": true
+        },
+        "username": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "text",
+            "label": "label_username",
+            "help": "help_username",
+            "newLine": true
+        },
+        "password": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "password",
+            "label": "label_password",
+            "help": "help_password",
+            "repeat": false
+        },
+        "_hPolling": {
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "type": "header",
+            "size": 4,
+            "text": "header_polling",
+            "newLine": true
+        },
+        "interval": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "select",
+            "label": "label_interval",
+            "help": "help_interval",
+            "options": [
+                {
+                    "label": "option_15",
+                    "value": 15
+                },
+                {
+                    "label": "option_30",
+                    "value": 30
+                },
+                {
+                    "label": "option_60",
+                    "value": 60
+                }
+            ],
+            "newLine": true
+        },
+        "_tNetwork": {
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "type": "staticText",
+            "text": "text_network",
+            "newLine": true
+        },
+        "_lGuide": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "staticLink",
+            "text": "link_guide",
+            "href": "https://github.com/Schimi1983/ioBroker.smgw/blob/main/doc/de/README.md",
+            "button": true,
+            "variant": "outlined",
+            "icon": "book",
+            "newLine": true
+        },
+        "_hSupport": {
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "type": "header",
+            "size": 4,
+            "text": "header_support",
+            "newLine": true
+        },
+        "_linkSponsor": {
+            "type": "staticLink",
+            "text": "link_sponsor",
+            "href": "https://github.com/sponsors/Schimi1983",
+            "button": true,
+            "variant": "outlined",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2VhNGFhYSIgZD0iTTEyIDIxLjM1bC0xLjQ1LTEuMzJDNS40IDE1LjM2IDIgMTIuMjggMiA4LjUgMiA1LjQyIDQuNDIgMyA3LjUgM2MxLjc0IDAgMy40MS44MSA0LjUgMi4wOUMxMy4wOSAzLjgxIDE0Ljc2IDMgMTYuNSAzIDE5LjU4IDMgMjIgNS40MiAyMiA4LjVjMCAzLjc4LTMuNCA2Ljg2LTguNTUgMTEuNTRMMTIgMjEuMzV6Ii8+PC9zdmc+",
+            "newLine": true,
+            "xs": 12,
+            "sm": 6,
+            "md": 4,
+            "lg": 3,
+            "xl": 3
+        },
+        "_linkPaypal": {
+            "type": "staticLink",
+            "text": "link_paypal",
+            "href": "https://paypal.me/Schimi1983",
+            "button": true,
+            "variant": "outlined",
+            "newLine": false,
+            "xs": 12,
+            "sm": 6,
+            "md": 4,
+            "lg": 3,
+            "xl": 3,
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwNDU3QyIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTEuNDEgMTYuMDlWMjBoLTIuNjd2LTEuOTNjLTEuNzEtLjM2LTMuMTYtMS40Ni0zLjI3LTMuNGgxLjk2Yy4xIDEuMDUuODIgMS44NyAyLjY1IDEuODcgMS45NiAwIDIuNC0uOTggMi40LTEuNTkgMC0uODMtLjQ0LTEuNjEtMi42Ny0yLjE0LTIuNDgtLjYtNC4xOC0xLjYyLTQuMTgtMy42NyAwLTEuNzIgMS4zOS0yLjg0IDMuMTEtMy4yMVY0aDIuNjd2MS45NWMxLjg2LjQ1IDIuNzkgMS44NiAyLjg1IDMuMzlIMTQuM2MtLjA1LTEuMTEtLjY0LTEuODctMi4yMi0xLjg3LTEuNSAwLTIuNC42OC0yLjQgMS42NCAwIC44NC42NSAxLjM5IDIuNjcgMS45MXM0LjE4IDEuMzkgNC4xOCAzLjkxYy0uMDEgMS44My0xLjM4IDIuODMtMy4xMiAzLjE2eiIvPjwvc3ZnPg=="
+        }
+    }
+}

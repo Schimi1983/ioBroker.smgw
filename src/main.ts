@@ -1,0 +1,620 @@
+/*
+ * ioBroker.smgw - reads meter readings and the time-variable tariff from a smart meter gateway (currently PPC)
+ * through its local HAN customer interface.
+ */
+import * as utils from '@iobroker/adapter-core';
+import { GatewayError, SmgwSession } from './lib/ppc/client';
+import { averagePowers, BOUNDARY_WINDOW_MS, boundaryReading, consumption, type Reading } from './lib/energy';
+import {
+    fieldsForAction,
+    type Meter,
+    parseFooter,
+    parseMeters,
+    parseMeterValues,
+    parseTariffProfile,
+    parseTariffProfiles,
+    parseTarification,
+    type RegisterSnapshot,
+    type TariffProfile,
+} from './lib/ppc/parse';
+import { fill, NAMES } from './lib/states';
+import { scheduleText, stageAt } from './lib/tariff';
+import { formatGatewayTime, localParts, parseGatewayTime, startOfDay, startOfMonth } from './lib/time';
+
+/** Time limit for one request to the gateway. */
+const REQUEST_TIMEOUT_MS = 30_000;
+/** The gateway stores readings at hh:00:01, hh:15:01, ...; asking two minutes later leaves it time to finish. */
+const POLL_OFFSET_MS = 2 * 60_000;
+/** Pause after the gateway reported that the HAN login is locked. */
+const LOCKED_PAUSE_MS = 30 * 60_000;
+const ALLOWED_INTERVALS = [15, 30, 60];
+
+/** What a meter value series measures, by OBIS code. */
+interface SeriesKind {
+    key: 'import' | 'export' | 'gas';
+    unit: string;
+    energyRole: string;
+    powerRole?: string;
+}
+
+/**
+ * Kind of a series for an OBIS code; null for codes the adapter does not show.
+ *
+ * @param obis OBIS code from the gateway
+ */
+function seriesKind(obis: string): SeriesKind | null {
+    if (/^1-\d+:1\.8\.0(\*\d+)?$/.test(obis)) {
+        return { key: 'import', unit: 'kWh', energyRole: 'value.energy.consumed', powerRole: 'value.power.consumed' };
+    }
+    if (/^1-\d+:2\.8\.0(\*\d+)?$/.test(obis)) {
+        return { key: 'export', unit: 'kWh', energyRole: 'value.energy.produced', powerRole: 'value.power.produced' };
+    }
+    if (/^7-\d+:3\.[01]\.0(\*\d+)?$/.test(obis)) {
+        return { key: 'gas', unit: 'm³', energyRole: 'value' };
+    }
+    return null;
+}
+
+/** State of one value series (one OBIS code of one meter) between polls. */
+interface Series {
+    last?: Reading;
+    /** Reading at the start of a German calendar day, by "YYYY-MM-DD" */
+    starts: Map<string, number>;
+}
+
+/** Tariff data kept between polls. */
+interface TariffCache {
+    profile: TariffProfile | null;
+    /** German day for which the profile was read */
+    profileDay: string;
+    /** Register snapshot at the start of a day, by "YYYY-MM-DD" */
+    starts: Map<string, Record<number, number>>;
+}
+
+/**
+ * "YYYY-MM-DD" of the German calendar day of a moment.
+ *
+ * @param date moment
+ */
+function dayKey(date: Date): string {
+    const p = localParts(date);
+    return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+}
+
+/**
+ * Object id part for a meter number, e.g. "1abc0012345678".
+ *
+ * @param meterId meter number from the gateway
+ */
+function meterKey(meterId: string): string {
+    return meterId.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+}
+
+/** Adapter instance: one HAN session per poll, all values written with the gateway's time stamps. */
+class Smgw extends utils.Adapter {
+    private pollTimer: ioBroker.Timeout | undefined;
+    private stageTimer: ioBroker.Timeout | undefined;
+    private intervalMin = 15;
+    private busy = false;
+    private failures = 0;
+    private stageWord = 'stage';
+    private readonly series = new Map<string, Series>();
+    private readonly tariff: TariffCache = { profile: null, profileDay: '', starts: new Map() };
+    private readonly created = new Set<string>();
+
+    /** @param options adapter options */
+    public constructor(options: Partial<utils.AdapterOptions> = {}) {
+        super({ ...options, name: 'smgw' });
+        this.on('ready', this.onReady.bind(this));
+        this.on('unload', this.onUnload.bind(this));
+    }
+
+    /** Checks the settings and starts polling. */
+    private async onReady(): Promise<void> {
+        await this.setState('info.connection', false, true);
+        const cfg = this.config;
+        this.intervalMin = ALLOWED_INTERVALS.includes(Number(cfg.interval)) ? Number(cfg.interval) : 15;
+        try {
+            const sys = await this.getForeignObjectAsync('system.config');
+            this.stageWord = sys?.common?.language === 'de' ? 'Stufe' : 'stage';
+        } catch {
+            // keep English
+        }
+        if (!cfg.host?.trim() || !cfg.username?.trim() || !cfg.password) {
+            this.log.warn(
+                'Please enter the address of the gateway and the HAN user name and password in the settings of this instance.',
+            );
+            return;
+        }
+        this.log.info(`Reading the gateway every ${this.intervalMin} minutes`);
+        this.pollTimer = this.setTimeout(() => void this.poll(), 2_000);
+    }
+
+    /**
+     * Stops all timers.
+     *
+     * @param callback must be called when done
+     */
+    private onUnload(callback: () => void): void {
+        try {
+            this.clearTimeout(this.pollTimer);
+            this.clearTimeout(this.stageTimer);
+        } finally {
+            callback();
+        }
+    }
+
+    /**
+     * Plans the next poll: a few minutes after the next full interval (aligned to the quarter hours).
+     *
+     * @param minDelayMs earliest start, e.g. after a lock of the HAN login
+     */
+    private scheduleNext(minDelayMs = 0): void {
+        const period = this.intervalMin * 60_000;
+        const now = Date.now();
+        let next = Math.floor((now - POLL_OFFSET_MS) / period) * period + period + POLL_OFFSET_MS;
+        while (next - now < Math.max(minDelayMs, 30_000)) {
+            next += period;
+        }
+        this.pollTimer = this.setTimeout(() => void this.poll(), next - now);
+    }
+
+    /** One complete read of the gateway in a single HAN session. */
+    private async poll(): Promise<void> {
+        if (this.busy) {
+            return;
+        }
+        this.busy = true;
+        const session = new SmgwSession({
+            host: this.config.host,
+            username: this.config.username.trim(),
+            password: this.config.password,
+            timeoutMs: REQUEST_TIMEOUT_MS,
+        });
+        let pause = 0;
+        let stop = false;
+        try {
+            const now = new Date();
+            const start = await session.login();
+            await this.writeFooter(start);
+            const meters = parseMeters(await session.post({ action: 'meterform' }));
+            if (meters.length === 0) {
+                this.log.warn('The gateway lists no meter for this HAN user');
+            }
+            for (const meter of meters) {
+                await this.readMeter(session, meter, now);
+            }
+            await this.readTariff(session, now);
+            if (this.failures > 0) {
+                this.log.info('Connection to the gateway is back');
+            }
+            this.failures = 0;
+            await this.setState('info.connection', true, true);
+        } catch (err) {
+            await this.setState('info.connection', false, true);
+            const e = err instanceof GatewayError ? err : new GatewayError('protocol', String(err));
+            this.failures++;
+            if (e.kind === 'auth') {
+                // Every failed login counts towards the lock of the HAN login, so do not try again.
+                this.log.error(
+                    `${e.message}. Polling is stopped so that the gateway does not lock the HAN access. Please check user name and password in the settings.`,
+                );
+                stop = true;
+            } else if (e.kind === 'locked') {
+                this.log.warn(`${e.message} - next try in 30 minutes`);
+                pause = LOCKED_PAUSE_MS;
+            } else if (this.failures === 1 || this.failures % 8 === 0) {
+                this.log.warn(`Reading the gateway failed: ${e.message}`);
+            } else {
+                this.log.debug(`Reading the gateway failed again: ${e.message}`);
+            }
+        } finally {
+            await session.logout();
+            this.busy = false;
+        }
+        if (!stop) {
+            this.scheduleNext(pause);
+        }
+    }
+
+    /**
+     * Firmware and last synchronisation from the page footer.
+     *
+     * @param html start page
+     */
+    private async writeFooter(html: string): Promise<void> {
+        const footer = parseFooter(html);
+        if (footer.firmware) {
+            await this.writeState('info.firmware', footer.firmware, {
+                name: NAMES.firmware,
+                type: 'string',
+                role: 'info.firmware',
+            });
+        }
+        if (footer.lastSync) {
+            await this.writeState('info.lastSync', footer.lastSync, {
+                name: NAMES.lastSync,
+                type: 'string',
+                role: 'date',
+            });
+        }
+    }
+
+    /**
+     * Readings of one range of time for one meter, grouped by OBIS code.
+     *
+     * @param session open session
+     * @param meter meter
+     * @param from start of the range
+     * @param to end of the range
+     */
+    private async fetchValues(
+        session: SmgwSession,
+        meter: Meter,
+        from: Date,
+        to: Date,
+    ): Promise<Map<string, Reading[]>> {
+        const form = await session.post({ action: 'showMeterValuesForm', mid: meter.mid });
+        const handle = fieldsForAction(form, 'showMeterValues').mid || meter.mid;
+        const page = await session.post({
+            action: 'showMeterValues',
+            mid: handle,
+            from: formatGatewayTime(from),
+            to: formatGatewayTime(to),
+        });
+        const result = new Map<string, Reading[]>();
+        let invalid = 0;
+        for (const v of parseMeterValues(page)) {
+            const time = parseGatewayTime(v.time);
+            if (!time) {
+                continue;
+            }
+            if (!v.valid) {
+                invalid++;
+                continue;
+            }
+            const list = result.get(v.obis) ?? [];
+            list.push({ time, value: v.value });
+            result.set(v.obis, list);
+        }
+        if (invalid > 0) {
+            this.log.debug(`${meter.meterId}: ${invalid} readings marked invalid by the gateway were left out`);
+        }
+        for (const list of result.values()) {
+            list.sort((a, b) => a.time.getTime() - b.time.getTime());
+        }
+        return result;
+    }
+
+    /**
+     * Reads new readings of a meter and writes meter reading, average power and consumption per period.
+     *
+     * @param session open session
+     * @param meter meter
+     * @param now moment of this poll
+     */
+    private async readMeter(session: SmgwSession, meter: Meter, now: Date): Promise<void> {
+        const today = startOfDay(now);
+        const yesterday = startOfDay(now, -1);
+        const month = startOfMonth(now);
+        const mKey = meterKey(meter.meterId);
+        const known = [...this.series.entries()].filter(([k]) => k.startsWith(`${mKey}|`)).map(([, s]) => s);
+
+        // Ask from the last known reading on; at the start (or when today's opening reading is missing) from the
+        // last reading of yesterday, so that the first quarter hour of today gets its average power too.
+        const lastTimes = known.map(s => s.last?.time.getTime() ?? 0);
+        const haveToday = known.length > 0 && known.every(s => s.starts.has(dayKey(today)));
+        let from = new Date(today.getTime() - BOUNDARY_WINDOW_MS);
+        if (haveToday && lastTimes.length > 0 && Math.min(...lastTimes) > today.getTime()) {
+            from = new Date(Math.min(...lastTimes) + 1000);
+        }
+        const fresh = await this.fetchValues(session, meter, from, now);
+
+        for (const [obis, readings] of fresh) {
+            const s = this.getSeries(mKey, obis);
+            for (const day of [today, yesterday, month]) {
+                const b = boundaryReading(readings, day);
+                if (b) {
+                    s.starts.set(dayKey(day), b.value);
+                }
+            }
+        }
+
+        // Opening readings of yesterday and of the month that are not known yet: one small query each.
+        for (const day of [yesterday, month]) {
+            const series = [...fresh.keys()].map(obis => this.getSeries(mKey, obis));
+            if (series.length === 0 || series.every(s => s.starts.has(dayKey(day)))) {
+                continue;
+            }
+            const window = await this.fetchValues(
+                session,
+                meter,
+                day,
+                new Date(day.getTime() + BOUNDARY_WINDOW_MS - 1000),
+            );
+            for (const [obis, readings] of window) {
+                const b = boundaryReading(readings, day);
+                if (b) {
+                    this.getSeries(mKey, obis).starts.set(dayKey(day), b.value);
+                }
+            }
+        }
+
+        const keep = new Set([dayKey(today), dayKey(yesterday), dayKey(month)]);
+        for (const [obis, readings] of fresh) {
+            const kind = seriesKind(obis);
+            if (!kind) {
+                this.log.debug(`${meter.meterId}: values with OBIS ${obis} are not shown`);
+                continue;
+            }
+            const s = this.getSeries(mKey, obis);
+            const newer = readings.filter(r => !s.last || r.time.getTime() > s.last.time.getTime());
+            await this.writeSeries(mKey, meter.meterId, kind, s, newer);
+            for (const k of s.starts.keys()) {
+                if (!keep.has(k)) {
+                    s.starts.delete(k);
+                }
+            }
+            if (newer.length > 0) {
+                s.last = newer[newer.length - 1];
+            }
+            const last = s.last?.value;
+            const base = `${mKey}.${kind.key}`;
+            const ts = s.last?.time.getTime();
+            const common = { type: 'number' as const, role: kind.energyRole, unit: kind.unit };
+            await this.writeState(
+                `${base}.today`,
+                consumption(last, s.starts.get(dayKey(today))),
+                { ...common, name: NAMES.today },
+                ts,
+            );
+            await this.writeState(
+                `${base}.yesterday`,
+                consumption(s.starts.get(dayKey(today)), s.starts.get(dayKey(yesterday))),
+                { ...common, name: NAMES.yesterday },
+                ts,
+            );
+            await this.writeState(
+                `${base}.month`,
+                consumption(last, s.starts.get(dayKey(month))),
+                { ...common, name: NAMES.month },
+                ts,
+            );
+        }
+    }
+
+    /**
+     * Series for a meter and OBIS code, created on first use.
+     *
+     * @param mKey object id part of the meter
+     * @param obis OBIS code
+     */
+    private getSeries(mKey: string, obis: string): Series {
+        const key = `${mKey}|${obis}`;
+        let s = this.series.get(key);
+        if (!s) {
+            s = { starts: new Map() };
+            this.series.set(key, s);
+        }
+        return s;
+    }
+
+    /**
+     * Writes new readings and the average powers between them, each with the time stamp of the gateway,
+     * so that history adapters store the quarter hours at the right time.
+     *
+     * @param mKey object id part of the meter
+     * @param meterId meter number
+     * @param kind what the series measures
+     * @param s series
+     * @param newer readings after the last written one, sorted
+     */
+    private async writeSeries(
+        mKey: string,
+        meterId: string,
+        kind: SeriesKind,
+        s: Series,
+        newer: Reading[],
+    ): Promise<void> {
+        await this.ensureObject(mKey, 'device', { name: fill(NAMES.meter, meterId.toUpperCase()) });
+        await this.ensureObject(`${mKey}.${kind.key}`, 'channel', { name: NAMES[kind.key] });
+        const base = `${mKey}.${kind.key}`;
+        const powers = kind.powerRole ? averagePowers(newer, s.last) : [];
+        for (const r of newer) {
+            await this.writeState(
+                `${base}.total`,
+                Math.round(r.value * 10_000) / 10_000,
+                { name: NAMES.total, type: 'number', role: kind.energyRole, unit: kind.unit },
+                r.time.getTime(),
+            );
+        }
+        if (kind.powerRole) {
+            for (const p of powers) {
+                await this.writeState(
+                    `${base}.power`,
+                    p.watts,
+                    { name: NAMES.power, type: 'number', role: kind.powerRole, unit: 'W' },
+                    p.time.getTime(),
+                );
+            }
+        }
+    }
+
+    /**
+     * Reads the time-variable tariff (TAF-2): stage now, its time windows and consumption per stage.
+     *
+     * @param session open session
+     * @param now moment of this poll
+     */
+    private async readTariff(session: SmgwSession, now: Date): Promise<void> {
+        const profiles = parseTariffProfiles(await session.post({ action: 'tariffform' }));
+        const ref = profiles.find(p => /TAF0?2(?!\d)/i.test(p.name));
+        if (!ref) {
+            return;
+        }
+        const today = startOfDay(now);
+        const month = startOfMonth(now);
+        if (!this.tariff.profile || this.tariff.profileDay !== dayKey(today)) {
+            const profile = parseTariffProfile(await session.post({ action: 'showTariffProfile', tid: ref.tid }));
+            if (!/^TAF ?2\b/i.test(profile.tafType) || profile.stages < 1) {
+                this.log.debug(`Profile ${ref.name} is not a time-variable tariff (${profile.tafType})`);
+                return;
+            }
+            this.tariff.profile = profile;
+            this.tariff.profileDay = dayKey(today);
+        }
+        const profile = this.tariff.profile;
+
+        const snapshots = await this.fetchTarification(session, ref.tid, today, now);
+        const current = snapshots[snapshots.length - 1];
+        const store = (list: RegisterSnapshot[], day: Date): void => {
+            const from = day.getTime();
+            const hit = list.find(sn => {
+                const t = parseGatewayTime(sn.time)?.getTime() ?? 0;
+                return t >= from && t < from + BOUNDARY_WINDOW_MS;
+            });
+            if (hit) {
+                this.tariff.starts.set(dayKey(day), hit.registers);
+            }
+        };
+        store(snapshots, today);
+        if (!this.tariff.starts.has(dayKey(month))) {
+            store(
+                await this.fetchTarification(
+                    session,
+                    ref.tid,
+                    month,
+                    new Date(month.getTime() + BOUNDARY_WINDOW_MS - 1000),
+                ),
+                month,
+            );
+        }
+        for (const k of this.tariff.starts.keys()) {
+            if (k !== dayKey(today) && k !== dayKey(month)) {
+                this.tariff.starts.delete(k);
+            }
+        }
+
+        await this.ensureObject('tariff', 'channel', { name: NAMES.tariff });
+        await this.updateStage();
+        if (!current) {
+            return;
+        }
+        const ts = parseGatewayTime(current.time)?.getTime();
+        const startToday = this.tariff.starts.get(dayKey(today));
+        const startMonth = this.tariff.starts.get(dayKey(month));
+        for (let stage = 1; stage <= profile.stages; stage++) {
+            await this.ensureObject(`tariff.stage${stage}`, 'channel', { name: fill(NAMES.stage, stage) });
+            const common = { type: 'number' as const, role: 'value.energy.consumed', unit: 'kWh' };
+            await this.writeState(
+                `tariff.stage${stage}.today`,
+                consumption(current.registers[stage], startToday?.[stage]),
+                { ...common, name: NAMES.today },
+                ts,
+            );
+            await this.writeState(
+                `tariff.stage${stage}.month`,
+                consumption(current.registers[stage], startMonth?.[stage]),
+                { ...common, name: NAMES.month },
+                ts,
+            );
+        }
+    }
+
+    /**
+     * Register snapshots of the tariff for a range of time.
+     *
+     * @param session open session
+     * @param tid handle of the profile
+     * @param from start of the range
+     * @param to end of the range
+     */
+    private async fetchTarification(
+        session: SmgwSession,
+        tid: string,
+        from: Date,
+        to: Date,
+    ): Promise<RegisterSnapshot[]> {
+        const form = await session.post({ action: 'showTarificationForm', tid });
+        const handle = fieldsForAction(form, 'showTarification').tid || tid;
+        const page = await session.post({
+            action: 'showTarification',
+            tid: handle,
+            from: formatGatewayTime(from),
+            to: formatGatewayTime(to),
+        });
+        return parseTarification(page);
+    }
+
+    /**
+     * Writes the stage in force now and the time windows of today, and plans the next update at the
+     * next change of the stage. This needs no request to the gateway.
+     */
+    private async updateStage(): Promise<void> {
+        this.clearTimeout(this.stageTimer);
+        const profile = this.tariff.profile;
+        if (!profile) {
+            return;
+        }
+        const now = new Date();
+        const info = stageAt(profile, now);
+        await this.writeState('tariff.current', info.stage, {
+            name: NAMES.currentStage,
+            type: 'number',
+            role: 'value',
+            min: 1,
+            max: profile.stages,
+        });
+        await this.writeState('tariff.schedule', scheduleText(info.today, this.stageWord), {
+            name: NAMES.schedule,
+            type: 'string',
+            role: 'text',
+        });
+        const nextDay = startOfDay(now, 1).getTime();
+        const next = Math.min(info.next?.getTime() ?? nextDay, nextDay);
+        this.stageTimer = this.setTimeout(() => void this.updateStage(), Math.max(next - now.getTime() + 1000, 1000));
+    }
+
+    /**
+     * Creates an object once per adapter run (names may change with an update, so it is extended, not skipped).
+     *
+     * @param id object id below the instance
+     * @param type object type
+     * @param common common part
+     */
+    private async ensureObject(
+        id: string,
+        type: 'device' | 'channel' | 'state',
+        common: Partial<ioBroker.StateCommon> | Partial<ioBroker.ChannelCommon>,
+    ): Promise<void> {
+        if (this.created.has(id)) {
+            return;
+        }
+        await this.extendObject(id, { type, common, native: {} } as ioBroker.SettableObject);
+        this.created.add(id);
+    }
+
+    /**
+     * Writes a state, creating its object on first use.
+     *
+     * @param id object id below the instance
+     * @param val value
+     * @param common common part of the state object
+     * @param ts time stamp of the value (default: now)
+     */
+    private async writeState(
+        id: string,
+        val: ioBroker.StateValue,
+        common: Partial<ioBroker.StateCommon>,
+        ts?: number,
+    ): Promise<void> {
+        await this.ensureObject(id, 'state', { read: true, write: false, ...common });
+        await this.setState(id, ts ? { val, ack: true, ts } : { val, ack: true });
+    }
+}
+
+if (require.main !== module) {
+    module.exports = (options: Partial<utils.AdapterOptions> | undefined) => new Smgw(options);
+} else {
+    (() => new Smgw())();
+}

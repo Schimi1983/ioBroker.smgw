@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Verbinding met de slimme-metergateway",
+    "header_polling": "Hoe vaak uitlezen",
+    "header_support": "Ontwikkeling steunen",
+    "help_gatewayType": "Staat op de voorkant van de gateway",
+    "help_host": "IP-adres van de HAN-aansluiting, bijv. 192.168.100.100 (PPC-standaard) of het adres dat uw router heeft gegeven",
+    "help_interval": "De gateway slaat elke 15 minuten een nieuwe waarde op. Gemiste kwartieren worden later met hun eigen tijd opgehaald, minder vaak uitlezen kost dus niets. Blokkeert de gateway de toegang, kies dan een langere interval.",
+    "help_password": "Wordt versleuteld opgeslagen. Meerdere foute wachtwoorden blokkeren de HAN-toegang een tijdje, daarom stopt de adapter na een geweigerde aanmelding.",
+    "help_username": "Uit de brief van uw meetbedrijf (dezelfde gegevens als voor TRuDI)",
+    "label_gatewayType": "Fabrikant van de gateway",
+    "label_host": "Adres van de gateway",
+    "label_interval": "Gateway uitlezen",
+    "label_password": "HAN-wachtwoord",
+    "label_username": "HAN-gebruikersnaam",
+    "link_guide": "Handleiding openen",
+    "link_paypal": "Doneren via PayPal",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "elke 15 minuten",
+    "option_30": "elke 30 minuten",
+    "option_60": "elk uur",
+    "text_intro": "Uw slimme-metergateway heeft een aansluiting voor uw thuisnetwerk (HAN). Daarlangs leest deze adapter de waarden die de gateway opslaat: meterstanden elke 15 minuten en, indien aanwezig, het tijdsafhankelijke tarief. U hebt een netwerkkabel van de HAN-aansluiting naar uw router nodig en de HAN-toegangsgegevens (gebruikersnaam en wachtwoord) van uw meetbedrijf.",
+    "text_network": "Let op: PPC-gateways gebruiken op de HAN-aansluiting vaak het vaste adres 192.168.100.100. Gebruikt uw thuisnetwerk andere adressen, dan heeft de ioBroker-computer een tweede adres in 192.168.100.x nodig of uw router een route ernaartoe. De gateway staat maar één aanmelding tegelijk toe: zolang TRuDI open is, wacht de adapter op de volgende uitlezing."
+}

@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Connexion à la passerelle du compteur intelligent",
+    "header_polling": "Fréquence de lecture",
+    "header_support": "Soutenir le développement",
+    "help_gatewayType": "Indiqué sur la face avant de la passerelle",
+    "help_host": "Adresse IP de la prise HAN, p. ex. 192.168.100.100 (par défaut chez PPC) ou l’adresse attribuée par votre box",
+    "help_interval": "La passerelle enregistre une nouvelle valeur toutes les 15 minutes. Les quarts d’heure manqués sont récupérés plus tard avec leur propre heure ; lire moins souvent ne fait donc rien perdre. Si la passerelle bloque l’accès, choisissez un intervalle plus long.",
+    "help_password": "Enregistré chiffré. Plusieurs mots de passe erronés bloquent l’accès HAN pendant un moment ; l’adaptateur s’arrête donc après une connexion refusée.",
+    "help_username": "Dans le courrier de votre opérateur de comptage (les mêmes que pour TRuDI)",
+    "label_gatewayType": "Fabricant de la passerelle",
+    "label_host": "Adresse de la passerelle",
+    "label_interval": "Lire la passerelle",
+    "label_password": "Mot de passe HAN",
+    "label_username": "Nom d’utilisateur HAN",
+    "link_guide": "Ouvrir le guide",
+    "link_paypal": "Faire un don via PayPal",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "toutes les 15 minutes",
+    "option_30": "toutes les 30 minutes",
+    "option_60": "toutes les heures",
+    "text_intro": "Votre passerelle possède une prise pour votre réseau domestique (HAN). Par elle, cet adaptateur lit les valeurs enregistrées par la passerelle : l’index du compteur toutes les 15 minutes et, le cas échéant, le tarif variable. Il vous faut un câble réseau de la prise HAN à votre box et les identifiants HAN (nom d’utilisateur et mot de passe) fournis par votre opérateur de comptage.",
+    "text_network": "Remarque : les passerelles PPC utilisent souvent l’adresse fixe 192.168.100.100 sur la prise HAN. Si votre réseau utilise d’autres adresses, l’hôte ioBroker a besoin d’une seconde adresse en 192.168.100.x ou votre box d’une route vers elle. La passerelle n’autorise qu’une connexion à la fois : tant que TRuDI est ouvert, l’adaptateur attend la lecture suivante."
+}

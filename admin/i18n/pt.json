@@ -1,0 +1,23 @@
+{
+    "header_gateway": "Ligação ao gateway do contador inteligente",
+    "header_polling": "Com que frequência ler",
+    "header_support": "Apoiar o desenvolvimento",
+    "help_gatewayType": "Indicado na frente do gateway",
+    "help_host": "Endereço IP da tomada HAN, p. ex. 192.168.100.100 (padrão PPC) ou o endereço atribuído pelo router",
+    "help_interval": "O gateway guarda um novo valor a cada 15 minutos. Os quartos de hora perdidos são obtidos depois com a sua própria hora, por isso ler menos vezes não perde nada. Se o gateway bloquear o acesso, escolha um intervalo maior.",
+    "help_password": "Guardada encriptada. Várias palavras-passe erradas bloqueiam o acesso HAN durante algum tempo, por isso o adaptador para após um início de sessão recusado.",
+    "help_username": "Da carta do operador de medição (os mesmos dados do TRuDI)",
+    "label_gatewayType": "Fabricante do gateway",
+    "label_host": "Endereço do gateway",
+    "label_interval": "Ler o gateway",
+    "label_password": "Palavra-passe HAN",
+    "label_username": "Utilizador HAN",
+    "link_guide": "Abrir o guia",
+    "link_paypal": "Doar via PayPal",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "a cada 15 minutos",
+    "option_30": "a cada 30 minutos",
+    "option_60": "a cada hora",
+    "text_intro": "O seu gateway tem uma tomada para a rede doméstica (HAN). Através dela este adaptador lê os valores guardados pelo gateway: leituras do contador a cada 15 minutos e, se existir, a tarifa variável. Precisa de um cabo de rede da tomada HAN ao router e dos dados de acesso HAN (utilizador e palavra-passe) do operador de medição.",
+    "text_network": "Nota: os gateways PPC usam muitas vezes o endereço fixo 192.168.100.100 na tomada HAN. Se a sua rede usar outros endereços, o anfitrião do ioBroker precisa de um segundo endereço em 192.168.100.x ou o router de uma rota. O gateway só permite um início de sessão de cada vez: enquanto o TRuDI estiver aberto, o adaptador espera pela próxima leitura."
+}

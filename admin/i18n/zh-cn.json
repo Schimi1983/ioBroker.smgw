@@ -1,0 +1,23 @@
+{
+    "header_gateway": "连接智能电表网关",
+    "header_polling": "读取频率",
+    "header_support": "支持开发",
+    "help_gatewayType": "印在网关正面",
+    "help_host": "HAN 接口的 IP 地址，例如 192.168.100.100（PPC 默认）或路由器分配的地址",
+    "help_interval": "网关每 15 分钟保存一个新值。错过的一刻钟数据会在之后按其原始时间补取，因此降低读取频率不会丢失数据。如果网关锁定访问，请选择更长的间隔。",
+    "help_password": "加密保存。多次输错密码会暂时锁定 HAN 访问，因此登录被拒绝后适配器会停止。",
+    "help_username": "见计量运营商的来信（与 TRuDI 使用的数据相同）",
+    "label_gatewayType": "网关制造商",
+    "label_host": "网关地址",
+    "label_interval": "读取网关",
+    "label_password": "HAN 密码",
+    "label_username": "HAN 用户名",
+    "link_guide": "打开说明",
+    "link_paypal": "通过 PayPal 捐赠",
+    "link_sponsor": "GitHub Sponsors",
+    "option_15": "每 15 分钟",
+    "option_30": "每 30 分钟",
+    "option_60": "每小时",
+    "text_intro": "智能电表网关有一个用于家庭网络 (HAN) 的接口。本适配器通过它读取网关存储的数据：每 15 分钟的电表读数，以及（如有）分时电价。您需要一根从 HAN 接口连到路由器的网线，以及计量运营商提供的 HAN 访问数据（用户名和密码）。",
+    "text_network": "提示：PPC 网关的 HAN 接口常用固定地址 192.168.100.100。如果家庭网络使用其他地址段，ioBroker 主机需要一个 192.168.100.x 的第二地址，或在路由器中添加路由。网关同一时间只允许一个登录：TRuDI 打开期间，适配器会等到下一次读取。"
+}

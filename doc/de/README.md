@@ -1,0 +1,73 @@
+![Logo](../../admin/smgw.png)
+
+# ioBroker.smgw – Smart-Meter-Gateway auslesen
+
+## Was macht der Adapter?
+
+Wer ein intelligentes Messsystem (iMSys) hat, hat neben dem Stromzähler ein **Smart-Meter-Gateway**. Es speichert alle 15 Minuten den Zählerstand und schickt ihn an den Messstellenbetreiber. Über die Buchse für dein Heimnetz (**HAN**) darfst du diese Werte selbst lesen.
+
+Der Adapter holt sie in ioBroker:
+
+- **Zählerstand** (Bezug, und Einspeisung, falls dein Gateway sie liefert) – jeder Wert mit der Uhrzeit, zu der das Gateway ihn gemessen hat
+- **Durchschnittsleistung jeder Viertelstunde**, berechnet aus zwei Zählerständen
+- **Verbrauch heute, gestern und in diesem Monat**
+- **Zeitvariabler Tarif** (TAF-2, z. B. zeitvariable Netzentgelte nach §14a): aktuelle Stufe, Zeitfenster von heute und Verbrauch je Stufe
+- Gaszähler, die am selben Gateway hängen (Zählerstand, heute, gestern, Monat)
+
+Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit geschrieben. History, SQL oder InfluxDB bekommen so lückenlose 15-Minuten-Werte, auch wenn du nur einmal pro Stunde ausliest.
+
+**Nicht möglich:** Live-Leistung im Sekundentakt. Das Gateway speichert nur Viertelstundenwerte. Für Live-Werte brauchst du einen optischen Lesekopf am Zähler (z. B. mit dem [smartmeter-Adapter](https://github.com/Apollon77/ioBroker.smartmeter)) oder ein Gerät wie den Tibber Pulse.
+
+Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann. Für Theben CONEXA gibt es schon die Adapter `conexa` und `theben-smgw`.
+
+## Was du brauchst
+
+1. **HAN-Zugangsdaten** (Benutzername und Passwort) von deinem Messstellenbetreiber. Oft sind es dieselben wie für die Software TRuDI. Hast du keine, frag deinen Messstellenbetreiber nach dem „HAN-Zugang für Letztverbraucher“.
+2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch.
+3. Die **IP-Adresse** des Gateways. PPC-Gateways nutzen oft die feste Adresse `192.168.100.100`. Nutzt dein Heimnetz andere Adressen, gib dem ioBroker-Rechner eine zweite Adresse aus `192.168.100.x` oder richte in deinem Router eine Route ein. Vergibt dein Router dem Gateway eine Adresse, nimm diese.
+
+So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort.
+
+## Einstellungen
+
+| Einstellung | Bedeutung |
+| --- | --- |
+| Hersteller des Gateways | Steht vorn auf dem Gateway |
+| Adresse des Gateways | IP-Adresse oder Hostname, z. B. `192.168.100.100` |
+| HAN-Benutzername / HAN-Passwort | Vom Messstellenbetreiber. Das Passwort wird verschlüsselt gespeichert. |
+| Gateway auslesen | Alle 15 Minuten (Standard), alle 30 Minuten oder jede Stunde |
+
+**Wichtig:** Mehrere falsche Passwörter sperren den HAN-Zugang des Gateways eine Zeit lang. Nach einer abgelehnten Anmeldung hört der Adapter deshalb auf und meldet das im Log. Zugangsdaten korrigieren und speichern, dann startet er neu.
+
+Das Gateway erlaubt nur **eine Anmeldung gleichzeitig**. Solange TRuDI oder ein Browser angemeldet ist, kann der Adapter nicht lesen und versucht es beim nächsten Abruf wieder. Es geht nichts verloren.
+
+## Datenpunkte
+
+Unter `smgw.0` (`<Zähler>` ist die Zählernummer, z. B. `1abc0012345678`):
+
+| Datenpunkt | Bedeutung |
+| --- | --- |
+| `<Zähler>.import.total` | Zählerstand Bezug in kWh, mit der Uhrzeit des Gateways |
+| `<Zähler>.import.power` | Durchschnittsleistung der letzten Viertelstunde in W |
+| `<Zähler>.import.today` / `.yesterday` / `.month` | Verbrauch heute / gestern / diesen Monat in kWh |
+| `<Zähler>.export.*` | Dasselbe für die Einspeisung, nur wenn das Gateway sie liefert |
+| `<Zähler>.gas.*` | Gaszähler in m³ (Zählerstand, heute, gestern, Monat) |
+| `tariff.current` | Aktuelle Tarifstufe (nur bei zeitvariablem Tarif) |
+| `tariff.schedule` | Zeitfenster von heute, z. B. `00:00-06:00 Stufe 3, 06:00-17:00 Stufe 2, …` |
+| `tariff.stage1.today` / `.month` … | Verbrauch je Stufe in kWh |
+| `info.connection` | Letztes Auslesen erfolgreich |
+| `info.firmware` | Firmware des Gateways |
+| `info.lastSync` | Letzter Kontakt des Gateways mit dem Messstellenbetreiber |
+
+Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway eingerichtet hat. Viele Gateways liefern nur den Bezug; die Einspeisung erscheint automatisch, sobald das Gateway sie liefert.
+
+## Wenn es nicht klappt
+
+- **Keine Verbindung:** Adresse prüfen und ob ioBroker sie erreicht (siehe „Was du brauchst“, Punkt 3).
+- **„rejected the HAN user name or password“:** Zugangsdaten prüfen. Stimmen sie, muss der Messstellenbetreiber den HAN-Zugang eventuell erst freischalten.
+- **„HAN access is locked“:** Zu viele falsche Anmeldungen. Der Adapter wartet 30 Minuten; melde dich in der Zeit nicht von Hand an.
+- **Anmeldung klappt, aber keine Werte:** Manche Gateways für Octopus Energy (eingebaut von Energy Metering Germany) muss der Messstellenbetreiber erst umstellen, bevor die HAN-Schnittstelle Werte zeigt.
+
+## Unterstützung
+
+Wenn dir der Adapter gefällt, kannst du die Entwicklung über [GitHub Sponsors](https://github.com/sponsors/Schimi1983) oder [PayPal](https://paypal.me/Schimi1983) unterstützen.
