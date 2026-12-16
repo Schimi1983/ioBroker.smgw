@@ -26,7 +26,9 @@ Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller 
 ## Was du brauchst
 
 1. **HAN-Zugangsdaten** (Benutzername und Passwort) von deinem Messstellenbetreiber. Oft sind es dieselben wie für die Software TRuDI. Hast du keine, frag deinen Messstellenbetreiber nach dem „HAN-Zugang für Letztverbraucher“.
-2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch.
+2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch. Die HAN-Buchse ist die Netzwerkbuchse mit der Aufschrift „HAN“; die Buchsen WAN, LMN oder CLS nicht verwenden.
+
+   ![Zähler, Gateway mit HAN-Buchse, Router und ioBroker](../connection.svg)
 3. Die **IP-Adresse** des Gateways. PPC-Gateways nutzen oft die feste Adresse `192.168.100.100`. Nutzt dein Heimnetz andere Adressen, gib dem ioBroker-Rechner eine zweite Adresse aus `192.168.100.x` oder richte in deinem Router eine Route ein. Vergibt dein Router dem Gateway eine Adresse, nimm diese.
 
 So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort.

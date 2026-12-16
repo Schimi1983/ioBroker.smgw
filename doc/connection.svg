@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="220" viewBox="0 0 760 220" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="760" height="220" fill="#ffffff"/>
+  <!-- electricity meter -->
+  <g transform="translate(20,40)">
+    <rect width="120" height="140" rx="10" fill="#eceff1" stroke="#546e7a" stroke-width="3"/>
+    <rect x="18" y="22" width="84" height="34" rx="4" fill="#263238"/>
+    <text x="60" y="46" font-size="18" fill="#80cbc4" text-anchor="middle" font-family="Consolas, monospace">004419</text>
+    <text x="60" y="84" font-size="14" fill="#37474f" text-anchor="middle">kWh</text>
+    <circle cx="60" cy="112" r="8" fill="#ffb300"/>
+  </g>
+  <text x="80" y="206" font-size="15" fill="#263238" text-anchor="middle">Meter / Zähler</text>
+  <!-- meter to gateway (LMN) -->
+  <line x1="140" y1="110" x2="210" y2="110" stroke="#90a4ae" stroke-width="4" stroke-dasharray="6 6"/>
+  <!-- gateway -->
+  <g transform="translate(210,30)">
+    <rect width="170" height="150" rx="10" fill="#f5f5f5" stroke="#1565c0" stroke-width="3"/>
+    <rect width="170" height="34" rx="10" fill="#1565c0"/>
+    <rect y="20" width="170" height="14" fill="#1565c0"/>
+    <text x="85" y="23" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="bold">Smart Meter Gateway</text>
+    <circle cx="24" cy="60" r="6" fill="#43a047"/><text x="38" y="65" font-size="13" fill="#37474f">PWR</text>
+    <circle cx="24" cy="84" r="6" fill="#43a047"/><text x="38" y="89" font-size="13" fill="#37474f">TLS</text>
+    <circle cx="24" cy="108" r="6" fill="#43a047"/><text x="38" y="113" font-size="13" fill="#37474f">LMN</text>
+    <!-- HAN socket -->
+    <rect x="104" y="62" width="50" height="44" rx="4" fill="#ffffff" stroke="#e65100" stroke-width="4"/>
+    <rect x="116" y="74" width="26" height="22" fill="#424242"/>
+    <rect x="122" y="96" width="14" height="6" fill="#424242"/>
+    <text x="129" y="128" font-size="16" fill="#e65100" text-anchor="middle" font-weight="bold">HAN</text>
+  </g>
+  <!-- LAN cable -->
+  <path d="M364 115 C 420 115, 420 110, 470 110" fill="none" stroke="#e65100" stroke-width="5"/>
+  <text x="418" y="98" font-size="13" fill="#e65100" text-anchor="middle">LAN</text>
+  <!-- router -->
+  <g transform="translate(470,75)">
+    <rect width="110" height="60" rx="10" fill="#eceff1" stroke="#546e7a" stroke-width="3"/>
+    <line x1="25" y1="0" x2="15" y2="-25" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="85" y1="0" x2="95" y2="-25" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="25" cy="30" r="5" fill="#43a047"/><circle cx="45" cy="30" r="5" fill="#43a047"/><circle cx="65" cy="30" r="5" fill="#43a047"/>
+  </g>
+  <text x="525" y="206" font-size="15" fill="#263238" text-anchor="middle">Router / Switch</text>
+  <text x="295" y="206" font-size="15" fill="#263238" text-anchor="middle">Gateway</text>
+  <line x1="580" y1="105" x2="630" y2="105" stroke="#546e7a" stroke-width="4"/>
+  <!-- ioBroker server -->
+  <g transform="translate(630,55)">
+    <rect width="110" height="100" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="3"/>
+    <circle cx="55" cy="44" r="22" fill="none" stroke="#1565c0" stroke-width="5"/>
+    <rect x="51" y="30" width="8" height="28" rx="3" fill="#1565c0"/>
+    <text x="55" y="88" font-size="14" fill="#1565c0" text-anchor="middle" font-weight="bold">smgw.0</text>
+  </g>
+  <text x="685" y="206" font-size="15" fill="#263238" text-anchor="middle">ioBroker</text>
+</svg>

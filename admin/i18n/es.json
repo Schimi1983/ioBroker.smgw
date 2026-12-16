@@ -18,6 +18,6 @@
     "option_15": "cada 15 minutos",
     "option_30": "cada 30 minutos",
     "option_60": "cada hora",
-    "text_intro": "Su pasarela tiene una toma para la red doméstica (HAN). A través de ella este adaptador lee los valores que guarda la pasarela: lecturas del contador cada 15 minutos y, si la tiene, la tarifa variable. Necesita un cable de red de la toma HAN al router y los datos de acceso HAN (usuario y contraseña) de su operador de medida.",
+    "text_intro": "Su pasarela tiene una toma para la red doméstica (HAN). A través de ella este adaptador lee los valores que guarda la pasarela: lecturas del contador cada 15 minutos y, si la tiene, la tarifa variable. Necesita un cable de red de la toma HAN al router y los datos de acceso HAN (usuario y contraseña) de su operador de medida. La toma HAN es la toma de red del gateway marcada con \"HAN\"; no utilice las tomas WAN, LMN o CLS.",
     "text_network": "Nota: las pasarelas PPC usan a menudo la dirección fija 192.168.100.100 en la toma HAN. Si su red usa otras direcciones, el equipo de ioBroker necesita una segunda dirección en 192.168.100.x o el router una ruta hacia ella. La pasarela solo admite un inicio de sesión a la vez: mientras TRuDI esté abierto, el adaptador espera a la siguiente lectura."
 }

@@ -18,6 +18,6 @@
     "option_15": "co 15 minut",
     "option_30": "co 30 minut",
     "option_60": "co godzinę",
-    "text_intro": "Brama licznika ma gniazdo dla sieci domowej (HAN). Przez nie adapter odczytuje wartości zapisane w bramie: stany licznika co 15 minut i, jeśli jest, taryfę zmienną w czasie. Potrzebny jest kabel sieciowy z gniazda HAN do routera oraz dane dostępu HAN (nazwa użytkownika i hasło) od operatora pomiarów.",
+    "text_intro": "Brama licznika ma gniazdo dla sieci domowej (HAN). Przez nie adapter odczytuje wartości zapisane w bramie: stany licznika co 15 minut i, jeśli jest, taryfę zmienną w czasie. Potrzebny jest kabel sieciowy z gniazda HAN do routera oraz dane dostępu HAN (nazwa użytkownika i hasło) od operatora pomiarów. Gniazdo HAN to gniazdo sieciowe bramki z napisem „HAN” – nie używaj gniazd WAN, LMN ani CLS.",
     "text_network": "Uwaga: bramy PPC często używają na gnieździe HAN stałego adresu 192.168.100.100. Jeśli sieć domowa ma inne adresy, komputer z ioBroker potrzebuje drugiego adresu z 192.168.100.x albo router trasy do niego. Brama pozwala tylko na jedno logowanie naraz: gdy otwarte jest TRuDI, adapter czeka do następnego odczytu."
 }

@@ -33,7 +33,9 @@ Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can
 ## What you need
 
 1. **HAN access data** (user name and password) from your meter operator (Messstellenbetreiber). Often they are the same as for the TRuDI software. If you do not have them, ask your meter operator for "HAN-Zugang für Letztverbraucher".
-2. A **network cable** from the HAN socket of the gateway to your router or switch.
+2. A **network cable** from the HAN socket of the gateway to your router or switch. The HAN socket is the network socket labelled "HAN"; do not use the sockets labelled WAN, LMN or CLS.
+
+   ![Meter, gateway with HAN socket, router and ioBroker](doc/connection.svg)
 3. The **IP address** of the gateway. PPC gateways often use the fixed address `192.168.100.100`. If your home network uses other addresses, give the ioBroker host a second address in `192.168.100.x` or add a route in your router. If your router assigns an address to the gateway, use that one.
 
 Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password.

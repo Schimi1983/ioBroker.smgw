@@ -18,6 +18,6 @@
     "option_15": "a cada 15 minutos",
     "option_30": "a cada 30 minutos",
     "option_60": "a cada hora",
-    "text_intro": "O seu gateway tem uma tomada para a rede doméstica (HAN). Através dela este adaptador lê os valores guardados pelo gateway: leituras do contador a cada 15 minutos e, se existir, a tarifa variável. Precisa de um cabo de rede da tomada HAN ao router e dos dados de acesso HAN (utilizador e palavra-passe) do operador de medição.",
+    "text_intro": "O seu gateway tem uma tomada para a rede doméstica (HAN). Através dela este adaptador lê os valores guardados pelo gateway: leituras do contador a cada 15 minutos e, se existir, a tarifa variável. Precisa de um cabo de rede da tomada HAN ao router e dos dados de acesso HAN (utilizador e palavra-passe) do operador de medição. A tomada HAN é a tomada de rede do gateway com a inscrição \"HAN\" – não utilize as tomadas WAN, LMN ou CLS.",
     "text_network": "Nota: os gateways PPC usam muitas vezes o endereço fixo 192.168.100.100 na tomada HAN. Se a sua rede usar outros endereços, o anfitrião do ioBroker precisa de um segundo endereço em 192.168.100.x ou o router de uma rota. O gateway só permite um início de sessão de cada vez: enquanto o TRuDI estiver aberto, o adaptador espera pela próxima leitura."
 }

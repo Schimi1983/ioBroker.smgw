@@ -18,6 +18,6 @@
     "option_15": "ogni 15 minuti",
     "option_30": "ogni 30 minuti",
     "option_60": "ogni ora",
-    "text_intro": "Il gateway ha una presa per la rete di casa (HAN). Attraverso di essa questo adattatore legge i valori memorizzati dal gateway: letture del contatore ogni 15 minuti e, se presente, la tariffa variabile. Servono un cavo di rete dalla presa HAN al router e i dati di accesso HAN (nome utente e password) forniti dall’operatore di misura.",
+    "text_intro": "Il gateway ha una presa per la rete di casa (HAN). Attraverso di essa questo adattatore legge i valori memorizzati dal gateway: letture del contatore ogni 15 minuti e, se presente, la tariffa variabile. Servono un cavo di rete dalla presa HAN al router e i dati di accesso HAN (nome utente e password) forniti dall’operatore di misura. La presa HAN è la presa di rete del gateway con la scritta \"HAN\" – non usare le prese WAN, LMN o CLS.",
     "text_network": "Nota: i gateway PPC usano spesso l’indirizzo fisso 192.168.100.100 sulla presa HAN. Se la rete di casa usa altri indirizzi, l’host di ioBroker ha bisogno di un secondo indirizzo in 192.168.100.x oppure il router di una rotta. Il gateway consente un solo accesso alla volta: finché TRuDI è aperto, l’adattatore attende la lettura successiva."
 }
