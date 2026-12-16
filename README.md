@@ -7,6 +7,9 @@
 ![Number of Installations](https://iobroker.live/badges/smgw-installed.svg)
 [![Test and Release](https://github.com/Schimi1983/ioBroker.smgw/workflows/Test%20and%20Release/badge.svg)](https://github.com/Schimi1983/ioBroker.smgw/actions/workflows/test-and-release.yml)
 
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Schimi1983-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Schimi1983)
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://paypal.me/Schimi1983)
+
 **Deutsche Anleitung: [doc/de/README.md](doc/de/README.md)**
 
 ## What this adapter does
@@ -75,6 +78,15 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 - **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
 - **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
 
+## Support
+
+The adapter is free and stays free. If it is useful to you and you want to say thanks, you can support the development:
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Schimi1983-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Schimi1983)
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://paypal.me/Schimi1983)
+
+Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smgw/issues) help just as much.
+
 ## Changelog
 
 <!--
@@ -85,15 +97,6 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 ### 0.0.1 (2026-12-16)
 
 - (Schimi1983) First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
-
-## Support
-
-The adapter is free and stays free. If it is useful to you and you want to say thanks, you can support the development:
-
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Schimi1983-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Schimi1983)
-[![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://paypal.me/Schimi1983)
-
-Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smgw/issues) help just as much.
 
 ## License
 

@@ -2,6 +2,9 @@
 
 # ioBroker.smgw – Smart-Meter-Gateway auslesen
 
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Schimi1983-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Schimi1983)
+[![PayPal](https://img.shields.io/badge/PayPal-Spenden-00457C?logo=paypal&logoColor=white)](https://paypal.me/Schimi1983)
+
 ## Was macht der Adapter?
 
 Wer ein intelligentes Messsystem (iMSys) hat, hat neben dem Stromzähler ein **Smart-Meter-Gateway**. Es speichert alle 15 Minuten den Zählerstand und schickt ihn an den Messstellenbetreiber. Über die Buchse für dein Heimnetz (**HAN**) darfst du diese Werte selbst lesen.
