@@ -88,7 +88,12 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 
 ## Support
 
-If you like this adapter, you can support its development via [GitHub Sponsors](https://github.com/sponsors/Schimi1983) or [PayPal](https://paypal.me/Schimi1983).
+The adapter is free and stays free. If it is useful to you and you want to say thanks, you can support the development:
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Schimi1983-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Schimi1983)
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?logo=paypal&logoColor=white)](https://paypal.me/Schimi1983)
+
+Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smgw/issues) help just as much.
 
 ## License
 
