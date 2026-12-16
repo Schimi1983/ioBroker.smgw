@@ -18,7 +18,7 @@ Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit
 
 **Nicht möglich:** Live-Leistung im Sekundentakt. Das Gateway speichert nur Viertelstundenwerte. Für Live-Werte brauchst du einen optischen Lesekopf am Zähler (z. B. mit dem [smartmeter-Adapter](https://github.com/Apollon77/ioBroker.smartmeter)) oder ein Gerät wie den Tibber Pulse.
 
-Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann. Für Theben CONEXA gibt es schon die Adapter `conexa` und `theben-smgw`.
+Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann – bitte ein [Issue](https://github.com/Schimi1983/ioBroker.smgw/issues) anlegen.
 
 ## Was du brauchst
 

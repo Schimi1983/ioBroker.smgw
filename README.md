@@ -25,7 +25,7 @@ Missed quarter hours are fetched later and written with their own time, so histo
 
 **Not possible:** live power in seconds. The gateway only stores quarter-hour values. For live values you need an optical reading head on the meter (e.g. with the [smartmeter adapter](https://github.com/Apollon77/ioBroker.smartmeter)) or a device such as the Tibber Pulse.
 
-Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can be added on request if someone can test them; for Theben CONEXA there are already the adapters `conexa` and `theben-smgw`.
+Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can be added on request if someone can test them; please open an [issue](https://github.com/Schimi1983/ioBroker.smgw/issues).
 
 ## What you need
 
