@@ -84,7 +84,7 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 
 ### 0.0.1 (2026-12-16)
 
-- First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
+- (Schimi1983) First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
 
 ## Support
 
