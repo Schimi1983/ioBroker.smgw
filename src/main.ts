@@ -156,17 +156,8 @@ class Smgw extends utils.Adapter {
             callback();
             return;
         }
-        let guard: NodeJS.Timeout | undefined;
-        const finish = (): void => {
-            if (guard) {
-                clearTimeout(guard);
-                guard = undefined;
-                callback();
-            }
-        };
-        // A plain timer: the adapter's own timers are already being cleared while it stops.
-        guard = setTimeout(finish, 2_000);
-        void session.logout().finally(finish);
+        // Best effort: if the gateway does not answer in time, js-controller ends the adapter anyway.
+        void session.logout().finally(callback);
     }
 
     /**
