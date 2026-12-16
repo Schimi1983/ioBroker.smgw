@@ -450,11 +450,27 @@ class Smgw extends utils.Adapter {
         const profiles = parseTariffProfiles(await session.post({ action: 'tariffform' }));
         const ref = profiles.find(p => /TAF0?2(?!\d)/i.test(p.name));
         if (!ref) {
+            if (this.tariff.profile) {
+                // The meter operator removed the time-variable tariff: stop showing a stage that no longer applies.
+                this.log.info(
+                    `The time-variable tariff ${this.tariff.profile.name} is no longer set up in the gateway`,
+                );
+                this.tariff.profile = null;
+                this.tariff.starts.clear();
+                this.clearTimeout(this.stageTimer);
+                await this.writeState('tariff.current', null, {
+                    name: NAMES.currentStage,
+                    type: 'number',
+                    role: 'value',
+                });
+                await this.writeState('tariff.schedule', '', { name: NAMES.schedule, type: 'string', role: 'text' });
+            }
             return;
         }
         const today = startOfDay(now);
         const month = startOfMonth(now);
-        if (!this.tariff.profile || this.tariff.profileDay !== dayKey(today)) {
+        // Read the time windows again every day and whenever the meter operator installs another profile.
+        if (!this.tariff.profile || this.tariff.profileDay !== dayKey(today) || this.tariff.profile.name !== ref.name) {
             const profile = parseTariffProfile(await session.post({ action: 'showTariffProfile', tid: ref.tid }));
             if (!/^TAF ?2\b/i.test(profile.tafType) || profile.stages < 1) {
                 this.log.debug(`Profile ${ref.name} is not a time-variable tariff (${profile.tafType})`);
