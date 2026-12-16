@@ -5,6 +5,7 @@ import { fromLocal } from './time';
 
 const profile: TariffProfile = {
     name: 'TAF2',
+    meterId: '',
     tafType: 'TAF2 - Zeitvariabler Tarif',
     stages: 3,
     seasons: [{ day: 1, month: 1, week: 'W' }],

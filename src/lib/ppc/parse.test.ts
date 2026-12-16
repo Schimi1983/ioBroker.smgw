@@ -64,6 +64,7 @@ describe('PPC pages', () => {
     it('reads the time windows of the TAF-2 profile', () => {
         const p = parseTariffProfile(page('tariffProfile.html'));
         expect(p.tafType).to.equal('TAF2 - Zeitvariabler Tarif');
+        expect(p.meterId).to.equal('1abc0012345678');
         expect(p.stages).to.equal(3);
         expect(p.seasons).to.deep.equal([{ day: 1, month: 1, week: 'Woche 10000000-20000' }]);
         expect(p.weeks['Woche 10000000-20000']).to.deep.equal(Array(7).fill('200000'));

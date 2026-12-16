@@ -16,6 +16,7 @@ import {
     parseTarification,
     type RegisterSnapshot,
     type TariffProfile,
+    type TariffProfileRef,
 } from './lib/ppc/parse';
 import { fill, NAMES } from './lib/states';
 import { scheduleText, stageAt } from './lib/tariff';
@@ -62,9 +63,11 @@ interface Series {
     starts: Map<string, number>;
 }
 
-/** Tariff data kept between polls. */
+/** Data of one time-variable tariff (one TAF-2 profile) kept between polls. */
 interface TariffCache {
-    profile: TariffProfile | null;
+    /** Object id of the tariff channel, e.g. "1abc0012345678.tariff" */
+    base: string;
+    profile: TariffProfile;
     /** German day for which the profile was read */
     profileDay: string;
     /** Register snapshot at the start of a day, by "YYYY-MM-DD" */
@@ -99,7 +102,8 @@ class Smgw extends utils.Adapter {
     private failures = 0;
     private stageWord = 'stage';
     private readonly series = new Map<string, Series>();
-    private readonly tariff: TariffCache = { profile: null, profileDay: '', starts: new Map() };
+    /** Time-variable tariffs by profile name */
+    private readonly tariffs = new Map<string, TariffCache>();
     private readonly created = new Set<string>();
 
     /** @param options adapter options */
@@ -184,7 +188,11 @@ class Smgw extends utils.Adapter {
             for (const meter of meters) {
                 await this.readMeter(session, meter, now);
             }
-            await this.readTariff(session, now);
+            await this.readTariffs(
+                session,
+                now,
+                meters.map(m => m.meterId),
+            );
             if (this.failures > 0) {
                 this.log.info('Connection to the gateway is back');
             }
@@ -441,60 +449,93 @@ class Smgw extends utils.Adapter {
     }
 
     /**
-     * Reads the time-variable tariff (TAF-2): stage now, its time windows and consumption per stage.
+     * Reads all time-variable tariffs (TAF-2). Each one belongs to the meter it evaluates, so with several
+     * meters (e.g. in an apartment building) every meter gets its own tariff channel.
      *
      * @param session open session
      * @param now moment of this poll
+     * @param meterIds meter numbers of this HAN user
      */
-    private async readTariff(session: SmgwSession, now: Date): Promise<void> {
-        const profiles = parseTariffProfiles(await session.post({ action: 'tariffform' }));
-        const ref = profiles.find(p => /TAF0?2(?!\d)/i.test(p.name));
-        if (!ref) {
-            if (this.tariff.profile) {
+    private async readTariffs(session: SmgwSession, now: Date, meterIds: string[]): Promise<void> {
+        const refs = parseTariffProfiles(await session.post({ action: 'tariffform' })).filter(p =>
+            /TAF0?2(?!\d)/i.test(p.name),
+        );
+        for (const [name, t] of this.tariffs) {
+            if (!refs.some(r => r.name === name)) {
                 // The meter operator removed the time-variable tariff: stop showing a stage that no longer applies.
-                this.log.info(
-                    `The time-variable tariff ${this.tariff.profile.name} is no longer set up in the gateway`,
-                );
-                this.tariff.profile = null;
-                this.tariff.starts.clear();
-                this.clearTimeout(this.stageTimer);
-                await this.writeState('tariff.current', null, {
+                this.log.info(`The time-variable tariff ${name} is no longer set up in the gateway`);
+                this.tariffs.delete(name);
+                await this.writeState(`${t.base}.current`, null, {
                     name: NAMES.currentStage,
                     type: 'number',
                     role: 'value',
                 });
-                await this.writeState('tariff.schedule', '', { name: NAMES.schedule, type: 'string', role: 'text' });
+                await this.writeState(`${t.base}.schedule`, '', { name: NAMES.schedule, type: 'string', role: 'text' });
             }
-            return;
         }
+        for (const ref of refs) {
+            await this.readTariff(session, ref, now, meterIds);
+        }
+        await this.updateStages();
+    }
+
+    /**
+     * Reads one time-variable tariff: its time windows and the consumption per stage.
+     *
+     * @param session open session
+     * @param ref profile from the list of the gateway
+     * @param now moment of this poll
+     * @param meterIds meter numbers of this HAN user
+     */
+    private async readTariff(
+        session: SmgwSession,
+        ref: TariffProfileRef,
+        now: Date,
+        meterIds: string[],
+    ): Promise<void> {
         const today = startOfDay(now);
         const month = startOfMonth(now);
-        // Read the time windows again every day and whenever the meter operator installs another profile.
-        if (!this.tariff.profile || this.tariff.profileDay !== dayKey(today) || this.tariff.profile.name !== ref.name) {
+        let t = this.tariffs.get(ref.name);
+        // Read the time windows again every day, so that changes by the meter operator show up.
+        if (!t || t.profileDay !== dayKey(today)) {
             const profile = parseTariffProfile(await session.post({ action: 'showTariffProfile', tid: ref.tid }));
             if (!/^TAF ?2\b/i.test(profile.tafType) || profile.stages < 1) {
                 this.log.debug(`Profile ${ref.name} is not a time-variable tariff (${profile.tafType})`);
                 return;
             }
-            this.tariff.profile = profile;
-            this.tariff.profileDay = dayKey(today);
+            // Older firmware may not name the meter; that is only unambiguous with a single meter.
+            const meterId = profile.meterId || (meterIds.length === 1 ? meterIds[0] : '');
+            if (!meterId) {
+                this.log.debug(`Profile ${ref.name} names no meter and the gateway has several, so it is left out`);
+                return;
+            }
+            const base = `${meterKey(meterId)}.tariff`;
+            const other = [...this.tariffs.values()].find(o => o.base === base && o.profile.name !== ref.name);
+            if (other) {
+                this.log.debug(`${meterId} already shows the tariff ${other.profile.name}, ${ref.name} is left out`);
+                return;
+            }
+            await this.ensureObject(meterKey(meterId), 'device', { name: fill(NAMES.meter, meterId.toUpperCase()) });
+            await this.ensureObject(base, 'channel', { name: NAMES.tariff });
+            t = { base, profile, profileDay: dayKey(today), starts: t?.starts ?? new Map() };
+            this.tariffs.set(ref.name, t);
         }
-        const profile = this.tariff.profile;
+        const tariff = t;
 
         const snapshots = await this.fetchTarification(session, ref.tid, today, now);
         const current = snapshots[snapshots.length - 1];
         const store = (list: RegisterSnapshot[], day: Date): void => {
             const from = day.getTime();
             const hit = list.find(sn => {
-                const t = parseGatewayTime(sn.time)?.getTime() ?? 0;
-                return t >= from && t < from + BOUNDARY_WINDOW_MS;
+                const time = parseGatewayTime(sn.time)?.getTime() ?? 0;
+                return time >= from && time < from + BOUNDARY_WINDOW_MS;
             });
             if (hit) {
-                this.tariff.starts.set(dayKey(day), hit.registers);
+                tariff.starts.set(dayKey(day), hit.registers);
             }
         };
         store(snapshots, today);
-        if (!this.tariff.starts.has(dayKey(month))) {
+        if (!tariff.starts.has(dayKey(month))) {
             store(
                 await this.fetchTarification(
                     session,
@@ -505,31 +546,29 @@ class Smgw extends utils.Adapter {
                 month,
             );
         }
-        for (const k of this.tariff.starts.keys()) {
+        for (const k of tariff.starts.keys()) {
             if (k !== dayKey(today) && k !== dayKey(month)) {
-                this.tariff.starts.delete(k);
+                tariff.starts.delete(k);
             }
         }
-
-        await this.ensureObject('tariff', 'channel', { name: NAMES.tariff });
-        await this.updateStage();
         if (!current) {
             return;
         }
         const ts = parseGatewayTime(current.time)?.getTime();
-        const startToday = this.tariff.starts.get(dayKey(today));
-        const startMonth = this.tariff.starts.get(dayKey(month));
-        for (let stage = 1; stage <= profile.stages; stage++) {
-            await this.ensureObject(`tariff.stage${stage}`, 'channel', { name: fill(NAMES.stage, stage) });
+        const startToday = tariff.starts.get(dayKey(today));
+        const startMonth = tariff.starts.get(dayKey(month));
+        for (let stage = 1; stage <= tariff.profile.stages; stage++) {
+            const id = `${tariff.base}.stage${stage}`;
+            await this.ensureObject(id, 'channel', { name: fill(NAMES.stage, stage) });
             const common = { type: 'number' as const, role: 'value.energy.consumed', unit: 'kWh' };
             await this.writeState(
-                `tariff.stage${stage}.today`,
+                `${id}.today`,
                 consumption(current.registers[stage], startToday?.[stage]),
                 { ...common, name: NAMES.today },
                 ts,
             );
             await this.writeState(
-                `tariff.stage${stage}.month`,
+                `${id}.month`,
                 consumption(current.registers[stage], startMonth?.[stage]),
                 { ...common, name: NAMES.month },
                 ts,
@@ -563,32 +602,33 @@ class Smgw extends utils.Adapter {
     }
 
     /**
-     * Writes the stage in force now and the time windows of today, and plans the next update at the
-     * next change of the stage. This needs no request to the gateway.
+     * Writes the stage in force now and the time windows of today for every tariff, and plans the next update
+     * at the next change of a stage. This needs no request to the gateway.
      */
-    private async updateStage(): Promise<void> {
+    private async updateStages(): Promise<void> {
         this.clearTimeout(this.stageTimer);
-        const profile = this.tariff.profile;
-        if (!profile) {
+        if (this.tariffs.size === 0) {
             return;
         }
         const now = new Date();
-        const info = stageAt(profile, now);
-        await this.writeState('tariff.current', info.stage, {
-            name: NAMES.currentStage,
-            type: 'number',
-            role: 'value',
-            min: 1,
-            max: profile.stages,
-        });
-        await this.writeState('tariff.schedule', scheduleText(info.today, this.stageWord), {
-            name: NAMES.schedule,
-            type: 'string',
-            role: 'text',
-        });
-        const nextDay = startOfDay(now, 1).getTime();
-        const next = Math.min(info.next?.getTime() ?? nextDay, nextDay);
-        this.stageTimer = this.setTimeout(() => void this.updateStage(), Math.max(next - now.getTime() + 1000, 1000));
+        let next = startOfDay(now, 1).getTime();
+        for (const t of this.tariffs.values()) {
+            const info = stageAt(t.profile, now);
+            await this.writeState(`${t.base}.current`, info.stage, {
+                name: NAMES.currentStage,
+                type: 'number',
+                role: 'value',
+                min: 1,
+                max: t.profile.stages,
+            });
+            await this.writeState(`${t.base}.schedule`, scheduleText(info.today, this.stageWord), {
+                name: NAMES.schedule,
+                type: 'string',
+                role: 'text',
+            });
+            next = Math.min(next, info.next?.getTime() ?? next);
+        }
+        this.stageTimer = this.setTimeout(() => void this.updateStages(), Math.max(next - now.getTime() + 1000, 1000));
     }
 
     /**

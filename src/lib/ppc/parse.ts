@@ -160,8 +160,17 @@ export function parseMeters(html: string): Meter[] {
     return selectOptions(html, 'meterform_select_meter').map(o => ({
         mid: o.value,
         name: o.text,
-        meterId: o.text.replace(/\.sm$/i, '').split('.').pop() ?? o.text,
+        meterId: meterIdOf(o.text),
     }));
+}
+
+/**
+ * Meter number from a domain name of the gateway, e.g. "01005e000002.1abc0012345678.sm" → "1abc0012345678".
+ *
+ * @param name domain name
+ */
+function meterIdOf(name: string): string {
+    return name.replace(/\.sm$/i, '').split('.').pop() ?? name;
 }
 
 /**
@@ -283,6 +292,8 @@ export interface Switch {
 /** Details of an evaluation profile (action showTariffProfile). */
 export interface TariffProfile {
     name: string;
+    /** Meter number whose values the profile evaluates ('' if the page names none) */
+    meterId: string;
     /** e.g. "TAF2 - Zeitvariabler Tarif" */
     tafType: string;
     /** Number of tariff stages */
@@ -349,8 +360,10 @@ export function parseTariffProfile(html: string): TariffProfile {
         sections[textOf(h[1])] = html.slice(h.index, end > 0 ? end : undefined);
     });
     const base = Object.fromEntries(pairs(sections.Basisprofil ?? ''));
+    const domain = /id='table_tafvalues_col_domain'>([^<]*)</.exec(html);
     const profile: TariffProfile = {
         name: base.Profilname ?? '',
+        meterId: domain ? meterIdOf(textOf(domain[1])) : '',
         tafType: base['TAF-Typ'] ?? '',
         stages: Number(base.Tarifstufen) || 0,
         seasons: [],

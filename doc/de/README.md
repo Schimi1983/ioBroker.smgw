@@ -55,14 +55,14 @@ Unter `smgw.0` (`<Zähler>` ist die Zählernummer, z. B. `1abc0012345678`):
 | `<Zähler>.import.today` / `.yesterday` / `.month` | Verbrauch heute / gestern / diesen Monat in kWh |
 | `<Zähler>.export.*` | Dasselbe für die Einspeisung, nur wenn das Gateway sie liefert |
 | `<Zähler>.gas.*` | Gaszähler in m³ (Zählerstand, heute, gestern, Monat) |
-| `tariff.current` | Aktuelle Tarifstufe (nur bei zeitvariablem Tarif) |
-| `tariff.schedule` | Zeitfenster von heute, z. B. `00:00-06:00 Stufe 3, 06:00-17:00 Stufe 2, …` |
-| `tariff.stage1.today` / `.month` … | Verbrauch je Stufe in kWh |
+| `<Zähler>.tariff.current` | Aktuelle Tarifstufe (nur bei zeitvariablem Tarif) |
+| `<Zähler>.tariff.schedule` | Zeitfenster von heute, z. B. `00:00-06:00 Stufe 3, 06:00-17:00 Stufe 2, …` |
+| `<Zähler>.tariff.stage1.today` / `.month` … | Verbrauch je Stufe in kWh |
 | `info.connection` | Letztes Auslesen erfolgreich |
 | `info.firmware` | Firmware des Gateways |
 | `info.lastSync` | Letzter Kontakt des Gateways mit dem Messstellenbetreiber |
 
-Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway eingerichtet hat. Viele Gateways liefern nur den Bezug; die Einspeisung erscheint automatisch, sobald das Gateway sie liefert.
+Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway eingerichtet hat. Viele Gateways liefern nur den Bezug; die Einspeisung erscheint automatisch, sobald das Gateway sie liefert. Hängen mehrere Zähler am Gateway (z. B. im Mehrfamilienhaus), bekommt jeder Zähler einen eigenen Ordner; der HAN-Zugang zeigt nur die Zähler, die dir zugeordnet sind.
 
 ## Wenn es nicht klappt
 

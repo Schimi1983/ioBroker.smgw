@@ -62,14 +62,14 @@ Below `smgw.0` (`<meter>` is the meter number, e.g. `1abc0012345678`):
 | `<meter>.import.today` / `.yesterday` / `.month` | Consumption in kWh |
 | `<meter>.export.*` | The same for feed-in, only if the gateway provides it |
 | `<meter>.gas.*` | Gas meter in m³ (meter reading, today, yesterday, month) |
-| `tariff.current` | Current tariff stage (only with a time-variable tariff) |
-| `tariff.schedule` | Time windows of today, e.g. `00:00-06:00 stage 3, 06:00-17:00 stage 2, …` |
-| `tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
+| `<meter>.tariff.current` | Current tariff stage (only with a time-variable tariff) |
+| `<meter>.tariff.schedule` | Time windows of today, e.g. `00:00-06:00 stage 3, 06:00-17:00 stage 2, …` |
+| `<meter>.tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
 | `info.connection` | Last reading succeeded |
 | `info.firmware` | Firmware of the gateway |
 | `info.lastSync` | Last contact of the gateway with the meter operator |
 
-Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it.
+Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it. If several meters are connected to the gateway (e.g. in an apartment building), each meter gets its own folder; the HAN login only shows the meters assigned to you.
 
 ## Troubleshooting
 
