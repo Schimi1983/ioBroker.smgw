@@ -15,13 +15,15 @@ Der Adapter holt sie in ioBroker:
 - **Durchschnittsleistung jeder Viertelstunde**, berechnet aus zwei Zählerständen
 - **Verbrauch heute, gestern und in diesem Monat**
 - **Zeitvariabler Tarif** (TAF-2, z. B. zeitvariable Netzentgelte nach §14a): aktuelle Stufe, Zeitfenster von heute und Verbrauch je Stufe
-- Gaszähler, die am selben Gateway hängen (Zählerstand, heute, gestern, Monat)
+- Gaszähler, die am selben Gateway hängen (Zählerstand, heute, gestern, Monat; noch nicht mit einem echten Gaszähler getestet, Rückmeldung willkommen)
 
 Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit geschrieben. History, SQL oder InfluxDB bekommen so lückenlose 15-Minuten-Werte, auch wenn du nur einmal pro Stunde ausliest.
 
 **Nicht möglich:** Live-Leistung im Sekundentakt. Das Gateway speichert nur Viertelstundenwerte. Für Live-Werte brauchst du einen optischen Lesekopf am Zähler (z. B. mit dem [smartmeter-Adapter](https://github.com/Apollon77/ioBroker.smartmeter)) oder ein Gerät wie den Tibber Pulse.
 
 Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann – bitte ein [Issue](https://github.com/Schimi1983/ioBroker.smgw/issues) anlegen.
+
+Der Adapter ist für **Deutschland** gemacht: Smart-Meter-Gateways mit HAN-Schnittstelle gibt es nur hier. Zähler in anderen Ländern haben andere Kundenschnittstellen (z. B. den P1-Port in den Niederlanden und Belgien oder den HAN-Port am Zähler in Skandinavien), die dieser Adapter nicht liest.
 
 ## Was du brauchst
 
@@ -45,7 +47,7 @@ So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser.
 
 **Wichtig:** Mehrere falsche Passwörter sperren den HAN-Zugang des Gateways eine Zeit lang. Nach einer abgelehnten Anmeldung hört der Adapter deshalb auf und meldet das im Log. Zugangsdaten korrigieren und speichern, dann startet er neu.
 
-Das Gateway erlaubt nur **eine Anmeldung gleichzeitig**. Solange TRuDI oder ein Browser angemeldet ist, kann der Adapter nicht lesen und versucht es beim nächsten Abruf wieder. Es geht nichts verloren.
+Das Gateway erlaubt nur **eine Anmeldung gleichzeitig**. Der Adapter meldet sich pro Abruf nur für ein paar Sekunden an und danach wieder ab, TRuDI oder der Browser bleiben also nutzbar. Treffen beide aufeinander, versucht der Adapter es beim nächsten Abruf wieder und holt die verpassten Werte nach. Es geht nichts verloren.
 
 ## Datenpunkte
 
@@ -63,15 +65,16 @@ Unter `smgw.0` (`<Zähler>` ist die Zählernummer, z. B. `1abc0012345678`):
 | `<Zähler>.tariff.stage1.today` / `.month` … | Verbrauch je Stufe in kWh |
 | `info.connection` | Letztes Auslesen erfolgreich |
 | `info.firmware` | Firmware des Gateways |
-| `info.lastSync` | Letzter Kontakt des Gateways mit dem Messstellenbetreiber |
+| `info.lastSync` | Datum und Uhrzeit des letzten Kontakts des Gateways mit dem Messstellenbetreiber |
 
-Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway eingerichtet hat. Viele Gateways liefern nur den Bezug; die Einspeisung erscheint automatisch, sobald das Gateway sie liefert. Hängen mehrere Zähler am Gateway (z. B. im Mehrfamilienhaus), bekommt jeder Zähler einen eigenen Ordner; der HAN-Zugang zeigt nur die Zähler, die dir zugeordnet sind.
+Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway eingerichtet hat. Viele Gateways liefern nur den Bezug; die Einspeisung erscheint automatisch, sobald das Gateway sie liefert. Ändert oder entfernt der Messstellenbetreiber den zeitvariablen Tarif, zieht der Adapter von selbst nach (spätestens am nächsten Tag). Wasser- und Wärmezähler werden noch nicht angezeigt; hängt so einer an deinem Gateway, leg bitte ein Issue mit dem Debug-Log an. Hängen mehrere Zähler am Gateway (z. B. im Mehrfamilienhaus), bekommt jeder Zähler einen eigenen Ordner; der HAN-Zugang zeigt nur die Zähler, die dir zugeordnet sind.
 
 ## Wenn es nicht klappt
 
 - **Keine Verbindung:** Adresse prüfen und ob ioBroker sie erreicht (siehe „Was du brauchst“, Punkt 3).
 - **„rejected the HAN user name or password“:** Zugangsdaten prüfen. Stimmen sie, muss der Messstellenbetreiber den HAN-Zugang eventuell erst freischalten.
 - **„HAN access is locked“:** Zu viele falsche Anmeldungen. Der Adapter wartet 30 Minuten; melde dich in der Zeit nicht von Hand an.
+- **TRuDI kann sich nicht anmelden:** Der Adapter liest gerade. Nach ein paar Sekunden erneut versuchen.
 - **Anmeldung klappt, aber keine Werte:** Manche Gateways für Octopus Energy (eingebaut von Energy Metering Germany) muss der Messstellenbetreiber erst umstellen, bevor die HAN-Schnittstelle Werte zeigt.
 
 ## Unterstützung

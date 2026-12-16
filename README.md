@@ -22,13 +22,15 @@ This adapter reads them into ioBroker:
 - **Average power of every quarter hour**, calculated from two readings
 - **Consumption today, yesterday and this month**
 - **Time-variable tariff** (TAF-2, e.g. time-variable grid fees): current stage, today's time windows and consumption per stage
-- Gas meters connected to the same gateway (meter reading, today, yesterday, month)
+- Gas meters connected to the same gateway (meter reading, today, yesterday, month; not yet tested with a real gas meter, feedback welcome)
 
 Missed quarter hours are fetched later and written with their own time, so history adapters (History, SQL, InfluxDB) get gap-free 15-minute data even if you read only once an hour.
 
 **Not possible:** live power in seconds. The gateway only stores quarter-hour values. For live values you need an optical reading head on the meter (e.g. with the [smartmeter adapter](https://github.com/Apollon77/ioBroker.smartmeter)) or a device such as the Tibber Pulse.
 
 Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can be added on request if someone can test them; please open an [issue](https://github.com/Schimi1983/ioBroker.smgw/issues).
+
+The adapter is made for **Germany**: smart meter gateways with a HAN interface only exist there. Meters in other countries have other customer interfaces (e.g. the P1 port in the Netherlands and Belgium or the HAN port on the meter in Scandinavia), which this adapter does not read.
 
 ## What you need
 
@@ -52,7 +54,7 @@ Test whether it works: open `https://<address of the gateway>` in a browser. Aft
 
 **Important:** several wrong passwords lock the HAN access of the gateway for a while. After a rejected login the adapter therefore stops reading and reports this in the log. Correct the access data and save; the adapter then starts again.
 
-The gateway allows only **one login at a time**. While TRuDI or a browser is logged in, the adapter cannot read and tries again at the next interval. Nothing is lost.
+The gateway allows only **one login at a time**. The adapter logs in for a few seconds per reading and logs out again, so you can still use TRuDI or the browser. If both meet, the adapter tries again at the next interval and fetches the missed values; nothing is lost.
 
 ## Data points
 
@@ -70,15 +72,16 @@ Below `smgw.0` (`<meter>` is the meter number, e.g. `1abc0012345678`):
 | `<meter>.tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
 | `info.connection` | Last reading succeeded |
 | `info.firmware` | Firmware of the gateway |
-| `info.lastSync` | Last contact of the gateway with the meter operator |
+| `info.lastSync` | Date and time of the last contact of the gateway with the meter operator |
 
-Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it. If several meters are connected to the gateway (e.g. in an apartment building), each meter gets its own folder; the HAN login only shows the meters assigned to you.
+Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it. If the meter operator changes or removes the time-variable tariff, the adapter follows on its own (at the latest the next day). Water and heat meters are not shown yet; if you have one at your gateway, please open an issue with the debug log. If several meters are connected to the gateway (e.g. in an apartment building), each meter gets its own folder; the HAN login only shows the meters assigned to you.
 
 ## Troubleshooting
 
 - **No connection:** check the address and whether ioBroker can reach it (see "What you need", point 3).
 - **"rejected the HAN user name or password":** check the access data. If they are correct, the meter operator may have to activate the HAN access.
 - **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
+- **TRuDI cannot log in:** the adapter is reading just now. Try again after a few seconds.
 - **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
 
 ## Support
