@@ -239,10 +239,12 @@ class Smgw extends utils.Adapter {
                 role: 'info.firmware',
             });
         }
-        if (footer.lastSync) {
-            await this.writeState('info.lastSync', footer.lastSync, {
+        const lastSync = footer.lastSync ? parseGatewayTime(footer.lastSync) : null;
+        if (lastSync) {
+            // A time stamp instead of the gateway text, so that vis and scripts can show and compare it.
+            await this.writeState('info.lastSync', lastSync.getTime(), {
                 name: NAMES.lastSync,
-                type: 'string',
+                type: 'number',
                 role: 'date',
             });
         }
