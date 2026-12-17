@@ -3,7 +3,7 @@
     "header_polling": "Con qué frecuencia leer",
     "header_support": "Apoyar el desarrollo",
     "help_gatewayType": "Figura en el frontal de la pasarela",
-    "help_host": "Dirección IP de la toma HAN, p. ej. 192.168.100.100 (predeterminada en PPC) o la que le asignó el router",
+    "help_host": "Dirección IP de la toma HAN, indicada en la carta del operador de medida (a menudo 192.168.100.100)",
     "help_interval": "La pasarela guarda un valor nuevo cada 15 minutos. Los cuartos de hora perdidos se recuperan después con su propia hora, así que leer con menos frecuencia no pierde nada. Si la pasarela bloquea el acceso, elija un intervalo mayor.",
     "help_password": "Se guarda cifrada. Varias contraseñas erróneas bloquean el acceso HAN durante un tiempo, por eso el adaptador se detiene tras un inicio de sesión rechazado.",
     "help_username": "De la carta de su operador de medida (los mismos datos que para TRuDI)",
@@ -19,5 +19,5 @@
     "option_30": "cada 30 minutos",
     "option_60": "cada hora",
     "text_intro": "Su pasarela tiene una toma para la red doméstica (HAN). A través de ella este adaptador lee los valores que guarda la pasarela: lecturas del contador cada 15 minutos y, si la tiene, la tarifa variable. Necesita un cable de red de la toma HAN al router y los datos de acceso HAN (usuario y contraseña) de su operador de medida. La toma HAN es la toma de red del gateway marcada con \"HAN\"; no utilice las tomas WAN, LMN o CLS.",
-    "text_network": "Sobre la dirección: algunas pasarelas PPC tienen la dirección fija 192.168.100.100 en la toma HAN, otras reciben la dirección del router; en ese caso la encontrará en la lista de dispositivos del router. Con la dirección fija, el equipo de ioBroker necesita una segunda dirección en 192.168.100.x o el router una ruta. La pasarela solo admite un inicio de sesión a la vez: mientras TRuDI esté conectado, el adaptador espera a la siguiente lectura."
+    "text_network": "Sobre la dirección: el operador de medida fija la dirección de la toma HAN. A menudo es 192.168.100.100, pero algunos operadores usan una dirección de su red doméstica (p. ej. 192.168.1.200). La encontrará en la carta con los datos de acceso HAN. Si no está en su red, el equipo de ioBroker necesita una segunda dirección en ese rango (p. ej. 192.168.100.x) o el router una ruta. La pasarela solo admite un inicio de sesión a la vez: mientras TRuDI esté conectado, el adaptador espera a la siguiente lectura."
 }

@@ -31,7 +31,7 @@ Der Adapter ist für **Deutschland** gemacht: Smart-Meter-Gateways mit HAN-Schni
 2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch. Die HAN-Buchse ist die Netzwerkbuchse mit der Aufschrift „HAN“; die Buchsen WAN, LMN oder CLS nicht verwenden.
 
    ![Zähler, Gateway mit HAN-Buchse, Router und ioBroker](../connection.svg)
-3. Die **IP-Adresse** des Gateways. Manche PPC-Gateways haben an der HAN-Buchse die feste Adresse `192.168.100.100`, andere bekommen ihre Adresse von deinem Router (dann steht sie in der Geräteliste des Routers). Bei der festen Adresse gib dem ioBroker-Rechner eine zweite Adresse aus `192.168.100.x` oder richte in deinem Router eine Route ein.
+3. Die **IP-Adresse** des Gateways. Sie legt der Messstellenbetreiber fest und steht im Schreiben mit den HAN-Zugangsdaten. Oft ist es `192.168.100.100`, manche Betreiber nehmen eine Adresse aus deinem Heimnetz (z. B. `192.168.1.200`). Liegt sie nicht in deinem Heimnetz, gib dem ioBroker-Rechner eine zweite Adresse aus diesem Bereich (z. B. `192.168.100.x`) oder richte in deinem Router eine Route ein.
 4. **ioBroker** mit Node.js 22 oder neuer, js-controller 6.0.11 oder neuer und Admin 7.6.20 oder neuer.
 
 So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort.

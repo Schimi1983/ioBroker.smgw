@@ -3,7 +3,7 @@
     "header_polling": "Frequenza di lettura",
     "header_support": "Sostieni lo sviluppo",
     "help_gatewayType": "Indicato sul frontale del gateway",
-    "help_host": "Indirizzo IP della presa HAN, ad es. 192.168.100.100 (predefinito PPC) o l’indirizzo assegnato dal router",
+    "help_host": "Indirizzo IP della presa HAN, indicato nella lettera dell’operatore di misura (spesso 192.168.100.100)",
     "help_interval": "Il gateway memorizza un nuovo valore ogni 15 minuti. I quarti d’ora persi vengono recuperati più tardi con il loro orario, quindi leggere meno spesso non fa perdere nulla. Se il gateway blocca l’accesso, scegli un intervallo più lungo.",
     "help_password": "Memorizzata cifrata. Più password errate bloccano l’accesso HAN per un po’, quindi l’adattatore si ferma dopo un accesso rifiutato.",
     "help_username": "Dalla lettera dell’operatore di misura (gli stessi dati di TRuDI)",
@@ -19,5 +19,5 @@
     "option_30": "ogni 30 minuti",
     "option_60": "ogni ora",
     "text_intro": "Il gateway ha una presa per la rete di casa (HAN). Attraverso di essa questo adattatore legge i valori memorizzati dal gateway: letture del contatore ogni 15 minuti e, se presente, la tariffa variabile. Servono un cavo di rete dalla presa HAN al router e i dati di accesso HAN (nome utente e password) forniti dall’operatore di misura. La presa HAN è la presa di rete del gateway con la scritta \"HAN\" – non usare le prese WAN, LMN o CLS.",
-    "text_network": "Sull’indirizzo: alcuni gateway PPC hanno sulla presa HAN l’indirizzo fisso 192.168.100.100, altri ricevono l’indirizzo dal router – in tal caso lo trovi nell’elenco dei dispositivi del router. Con l’indirizzo fisso il computer ioBroker ha bisogno di un secondo indirizzo in 192.168.100.x o il router di una rotta. Il gateway consente un solo accesso alla volta: finché TRuDI è collegato, l’adattatore attende la lettura successiva."
+    "text_network": "Sull’indirizzo: l’indirizzo della presa HAN è stabilito dall’operatore di misura. Spesso è 192.168.100.100, ma alcuni operatori usano un indirizzo della tua rete domestica (ad es. 192.168.1.200). Lo trovi nella lettera con i dati di accesso HAN. Se non è nella tua rete, il computer ioBroker ha bisogno di un secondo indirizzo in quell’intervallo (ad es. 192.168.100.x) o il router di una rotta. Il gateway consente un solo accesso alla volta: finché TRuDI è collegato, l’adattatore attende la lettura successiva."
 }

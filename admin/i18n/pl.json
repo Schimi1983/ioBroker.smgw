@@ -3,7 +3,7 @@
     "header_polling": "Jak często odczytywać",
     "header_support": "Wesprzyj rozwój",
     "help_gatewayType": "Widnieje na przodzie bramy",
-    "help_host": "Adres IP gniazda HAN, np. 192.168.100.100 (domyślny PPC) lub adres nadany przez router",
+    "help_host": "Adres IP gniazda HAN z pisma operatora pomiarów (często 192.168.100.100)",
     "help_interval": "Brama zapisuje nową wartość co 15 minut. Pominięte kwadranse są pobierane później z ich własnym czasem, więc rzadszy odczyt niczego nie traci. Jeśli brama zablokuje dostęp, wybierz dłuższy odstęp.",
     "help_password": "Przechowywane w postaci zaszyfrowanej. Kilka błędnych haseł blokuje na pewien czas dostęp HAN, dlatego adapter zatrzymuje się po odrzuconym logowaniu.",
     "help_username": "Z pisma operatora pomiarów (te same dane co do TRuDI)",
@@ -19,5 +19,5 @@
     "option_30": "co 30 minut",
     "option_60": "co godzinę",
     "text_intro": "Brama licznika ma gniazdo dla sieci domowej (HAN). Przez nie adapter odczytuje wartości zapisane w bramie: stany licznika co 15 minut i, jeśli jest, taryfę zmienną w czasie. Potrzebny jest kabel sieciowy z gniazda HAN do routera oraz dane dostępu HAN (nazwa użytkownika i hasło) od operatora pomiarów. Gniazdo HAN to gniazdo sieciowe bramki z napisem „HAN” – nie używaj gniazd WAN, LMN ani CLS.",
-    "text_network": "O adresie: niektóre bramy PPC mają na gnieździe HAN stały adres 192.168.100.100, inne dostają adres od routera – wtedy znajdziesz go na liście urządzeń routera. Przy stałym adresie komputer z ioBroker potrzebuje drugiego adresu z 192.168.100.x albo router trasy do niego. Brama pozwala tylko na jedno logowanie naraz: dopóki zalogowany jest TRuDI, adapter czeka na następny odczyt."
+    "text_network": "O adresie: adres gniazda HAN ustala operator pomiarów. Często jest to 192.168.100.100, ale niektórzy operatorzy ustawiają adres z twojej sieci domowej (np. 192.168.1.200). Znajdziesz go w piśmie z danymi dostępu HAN. Jeśli nie leży w twojej sieci, komputer z ioBroker potrzebuje drugiego adresu z tego zakresu (np. 192.168.100.x) albo router trasy do niego. Brama pozwala tylko na jedno logowanie naraz: dopóki zalogowany jest TRuDI, adapter czeka na następny odczyt."
 }

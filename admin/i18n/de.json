@@ -3,7 +3,7 @@
     "header_polling": "Wie oft auslesen",
     "header_support": "Entwicklung unterstützen",
     "help_gatewayType": "Steht vorn auf dem Gateway",
-    "help_host": "IP-Adresse der HAN-Buchse, z. B. 192.168.100.100 (PPC-Standard) oder die Adresse, die dein Router vergeben hat",
+    "help_host": "IP-Adresse der HAN-Buchse, steht im Schreiben deines Messstellenbetreibers (oft 192.168.100.100)",
     "help_interval": "Das Gateway speichert alle 15 Minuten einen neuen Wert. Verpasste Viertelstunden werden später mit ihrer eigenen Uhrzeit nachgeholt, seltener auslesen verliert also nichts. Sperrt das Gateway den Zugang, wähle einen längeren Abstand.",
     "help_password": "Wird verschlüsselt gespeichert. Mehrere falsche Passwörter sperren den HAN-Zugang eine Zeit lang, daher hört der Adapter nach einer abgelehnten Anmeldung auf.",
     "help_username": "Aus dem Schreiben deines Messstellenbetreibers (dieselben Daten wie für TRuDI)",
@@ -19,5 +19,5 @@
     "option_30": "alle 30 Minuten",
     "option_60": "jede Stunde",
     "text_intro": "Dein Smart-Meter-Gateway hat eine Buchse für dein Heimnetz (HAN). Darüber liest dieser Adapter die Werte, die das Gateway speichert: Zählerstände alle 15 Minuten und, falls vorhanden, den zeitvariablen Tarif. Du brauchst ein Netzwerkkabel von der HAN-Buchse zu deinem Router und die HAN-Zugangsdaten (Benutzername und Passwort) von deinem Messstellenbetreiber. Die HAN-Buchse ist die Netzwerkbuchse am Gateway mit der Aufschrift „HAN“ – die Buchsen WAN, LMN oder CLS nicht verwenden.",
-    "text_network": "Hinweis zur Adresse: Manche PPC-Gateways haben an der HAN-Buchse ab Werk die feste Adresse 192.168.100.100, andere bekommen ihre Adresse von deinem Router – dann findest du sie in der Geräteliste des Routers. Bei der festen Adresse braucht der ioBroker-Rechner eine zweite Adresse aus 192.168.100.x oder dein Router eine Route dorthin. Das Gateway erlaubt nur eine Anmeldung gleichzeitig: Solange TRuDI angemeldet ist, wartet der Adapter bis zum nächsten Abruf."
+    "text_network": "Hinweis zur Adresse: Die Adresse der HAN-Buchse legt der Messstellenbetreiber fest. Oft ist es 192.168.100.100, manche Betreiber stellen aber eine Adresse aus deinem Heimnetz ein (z. B. 192.168.1.200). Sie steht im Schreiben mit den HAN-Zugangsdaten. Liegt sie nicht in deinem Heimnetz, braucht der ioBroker-Rechner eine zweite Adresse aus diesem Bereich (z. B. 192.168.100.x) oder dein Router eine Route dorthin. Das Gateway erlaubt nur eine Anmeldung gleichzeitig: Solange TRuDI angemeldet ist, wartet der Adapter bis zum nächsten Abruf."
 }
