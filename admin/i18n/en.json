@@ -19,5 +19,5 @@
     "option_30": "every 30 minutes",
     "option_60": "every hour",
     "text_intro": "Your smart meter gateway has a socket for your home network (HAN). Through it this adapter reads the values the gateway stores: meter readings every 15 minutes and, if you have one, the time-variable tariff. You need a network cable from the HAN socket to your router and the HAN access data (user name and password), which you get from your meter operator (Messstellenbetreiber). The HAN socket is the network socket on the gateway labelled \"HAN\" – do not use the sockets labelled WAN, LMN or CLS.",
-    "text_network": "Note: PPC gateways often use the fixed address 192.168.100.100 on the HAN socket. If your home network uses other addresses, the ioBroker host needs a second address in 192.168.100.x or your router a route to it. The gateway allows only one login at a time: while TRuDI is open, the adapter waits for the next interval."
+    "text_network": "Note on the address: some PPC gateways have the fixed address 192.168.100.100 on the HAN socket, others get their address from your router – then you find it in the router's device list. With the fixed address the ioBroker host needs a second address in 192.168.100.x or your router a route to it. The gateway allows only one login at a time: while TRuDI is logged in, the adapter waits for the next reading."
 }
