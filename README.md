@@ -99,6 +99,11 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Errors in timed tasks are logged instead of crashing the adapter
+- (Schimi1983) Unsupported gateway type in the settings is reported
+
 ### 0.0.2 (2026-12-19)
 
 - (Schimi1983) Dependencies updated
