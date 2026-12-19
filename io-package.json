@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smgw",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "news": {
+      "0.0.2": {
+        "en": "Dependencies updated",
+        "de": "Abhängigkeiten aktualisiert",
+        "ru": "Обновлены зависимости",
+        "pt": "Dependências atualizadas",
+        "nl": "Afhankelijkheden bijgewerkt",
+        "fr": "Dépendances mises à jour",
+        "it": "Dipendenze aggiornate",
+        "es": "Dependencias actualizadas",
+        "pl": "Zaktualizowano zależności",
+        "uk": "Залежності оновлені",
+        "zh-cn": "依赖关系已更新"
+      },
       "0.0.1": {
         "en": "First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways",
         "de": "Erste Version: Zählerstände, Viertelstunden-Leistung, Tages- und Monatsverbrauch und der zeitvariable Tarif von PPC-Smart-Meter-Gateways",
