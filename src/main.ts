@@ -127,6 +127,10 @@ class Smgw extends utils.Adapter {
         } catch {
             // keep English
         }
+        if (cfg.gatewayType && cfg.gatewayType !== 'ppc') {
+            this.log.error(`Gateway type "${cfg.gatewayType}" is not supported. Please choose PPC in the settings.`);
+            return;
+        }
         if (!cfg.host?.trim() || !cfg.username?.trim() || !cfg.password) {
             this.log.warn(
                 'Please enter the address of the gateway and the HAN user name and password in the settings of this instance.',
@@ -134,7 +138,10 @@ class Smgw extends utils.Adapter {
             return;
         }
         this.log.info(`Reading the gateway every ${this.intervalMin} minutes`);
-        this.pollTimer = this.setTimeout(() => void this.poll(), 2_000);
+        this.pollTimer = this.setTimeout(
+            () => void this.poll().catch(e => this.log.error(`Polling failed: ${String(e)}`)),
+            2_000,
+        );
     }
 
     /**
@@ -157,7 +164,10 @@ class Smgw extends utils.Adapter {
             return;
         }
         // Best effort: if the gateway does not answer in time, js-controller ends the adapter anyway.
-        void session.logout().finally(callback);
+        void session
+            .logout()
+            .catch(() => undefined)
+            .finally(callback);
     }
 
     /**
@@ -172,7 +182,10 @@ class Smgw extends utils.Adapter {
         while (next - now < Math.max(minDelayMs, 30_000)) {
             next += period;
         }
-        this.pollTimer = this.setTimeout(() => void this.poll(), next - now);
+        this.pollTimer = this.setTimeout(
+            () => void this.poll().catch(e => this.log.error(`Polling failed: ${String(e)}`)),
+            next - now,
+        );
     }
 
     /** One complete read of the gateway in a single HAN session. */
@@ -650,7 +663,10 @@ class Smgw extends utils.Adapter {
             });
             next = Math.min(next, info.next?.getTime() ?? next);
         }
-        this.stageTimer = this.setTimeout(() => void this.updateStages(), Math.max(next - now.getTime() + 1000, 1000));
+        this.stageTimer = this.setTimeout(
+            () => void this.updateStages().catch(e => this.log.error(`Updating the tariff stage failed: ${String(e)}`)),
+            Math.max(next - now.getTime() + 1000, 1000),
+        );
     }
 
     /**

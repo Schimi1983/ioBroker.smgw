@@ -21,7 +21,7 @@ Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit
 
 **Nicht möglich:** Live-Leistung im Sekundentakt. Das Gateway speichert nur Viertelstundenwerte. Für Live-Werte brauchst du einen optischen Lesekopf am Zähler (z. B. mit dem [smartmeter-Adapter](https://github.com/Apollon77/ioBroker.smartmeter)) oder ein Gerät wie den Tibber Pulse.
 
-Unterstützte Gateways: **PPC** (Power Plus Communications). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann – bitte ein [Issue](https://github.com/Schimi1983/ioBroker.smgw/issues) anlegen.
+Unterstützte Gateways: **PPC** ([Power Plus Communications](https://www.ppc-ag.de)). Weitere Hersteller kommen auf Nachfrage dazu, wenn jemand testen kann – bitte ein [Issue](https://github.com/Schimi1983/ioBroker.smgw/issues) anlegen.
 
 Der Adapter ist für **Deutschland** gemacht: Smart-Meter-Gateways mit HAN-Schnittstelle gibt es nur hier. Zähler in anderen Ländern haben andere Kundenschnittstellen (z. B. den P1-Port in den Niederlanden und Belgien oder den HAN-Port am Zähler in Skandinavien), die dieser Adapter nicht liest.
 

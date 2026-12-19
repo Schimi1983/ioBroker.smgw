@@ -28,7 +28,7 @@ Missed quarter hours are fetched later and written with their own time, so histo
 
 **Not possible:** live power in seconds. The gateway only stores quarter-hour values. For live values you need an optical reading head on the meter (e.g. with the [smartmeter adapter](https://github.com/Apollon77/ioBroker.smartmeter)) or a device such as the Tibber Pulse.
 
-Supported gateways: **PPC** (Power Plus Communications). Other manufacturers can be added on request if someone can test them; please open an [issue](https://github.com/Schimi1983/ioBroker.smgw/issues).
+Supported gateways: **PPC** ([Power Plus Communications](https://www.ppc-ag.de)). Other manufacturers can be added on request if someone can test them; please open an [issue](https://github.com/Schimi1983/ioBroker.smgw/issues).
 
 The adapter is made for **Germany**: smart meter gateways with a HAN interface only exist there. Meters in other countries have other customer interfaces (e.g. the P1 port in the Netherlands and Belgium or the HAN port on the meter in Scandinavia), which this adapter does not read.
 
