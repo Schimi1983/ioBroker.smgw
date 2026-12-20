@@ -48,7 +48,7 @@
             "type": "text",
             "label": "label_host",
             "help": "help_host",
-            "placeholder": "192.168.100.100",
+            "placeholder": "192.168.1.200",
             "newLine": true
         },
         "username": {
@@ -117,6 +117,20 @@
             "xl": 12,
             "type": "staticText",
             "text": "text_network",
+            "newLine": true
+        },
+        "_acceptCertificate": {
+            "xs": 12,
+            "sm": 12,
+            "md": 6,
+            "lg": 4,
+            "xl": 4,
+            "type": "sendTo",
+            "command": "acceptCertificate",
+            "label": "button_acceptCertificate",
+            "help": "help_acceptCertificate",
+            "variant": "outlined",
+            "showProcess": true,
             "newLine": true
         },
         "_lGuide": {

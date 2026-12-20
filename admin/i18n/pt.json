@@ -1,10 +1,12 @@
 {
+    "button_acceptCertificate": "Aceitar novo certificado",
     "header_gateway": "Ligação ao gateway do contador inteligente",
     "header_polling": "Com que frequência ler",
     "header_support": "Apoiar o desenvolvimento",
+    "help_acceptCertificate": "Só é necessário se o log indicar um certificado diferente, p. ex. depois de o operador trocar o gateway",
     "help_gatewayType": "Indicado na frente do gateway",
-    "help_host": "Endereço IP da tomada HAN, indicado na carta do operador de medição (muitas vezes 192.168.100.100)",
-    "help_interval": "O gateway guarda um novo valor a cada 15 minutos. Os quartos de hora perdidos são obtidos depois com a sua própria hora, por isso ler menos vezes não perde nada. Se o gateway bloquear o acesso, escolha um intervalo maior.",
+    "help_host": "Endereço IP da tomada HAN, na carta do operador de medição (gateways PPC usam frequentemente 192.168.1.200)",
+    "help_interval": "O gateway guarda um novo valor a cada 15 minutos. Os quartos de hora perdidos são obtidos mais tarde com a sua própria hora, por isso ler com menos frequência não perde nada. Cada leitura é um login que o gateway regista no seu log; a cada 30 minutos (padrão) o log fica pequeno.",
     "help_password": "Guardada encriptada. Várias palavras-passe erradas bloqueiam o acesso HAN durante algum tempo, por isso o adaptador para após um início de sessão recusado.",
     "help_username": "Da carta do operador de medição (os mesmos dados do TRuDI)",
     "label_gatewayType": "Fabricante do gateway",
@@ -19,5 +21,5 @@
     "option_30": "a cada 30 minutos",
     "option_60": "a cada hora",
     "text_intro": "O seu gateway tem uma tomada para a rede doméstica (HAN). Através dela este adaptador lê os valores guardados pelo gateway: leituras do contador a cada 15 minutos e, se existir, a tarifa variável. Precisa de um cabo de rede da tomada HAN ao router e dos dados de acesso HAN (utilizador e palavra-passe) do operador de medição. A tomada HAN é a tomada de rede do gateway com a inscrição \"HAN\" – não utilize as tomadas WAN, LMN ou CLS.",
-    "text_network": "Sobre o endereço: o operador de medição define o endereço da tomada HAN. Muitas vezes é 192.168.100.100, mas alguns operadores usam um endereço da sua rede doméstica (p. ex. 192.168.1.200). Encontra-o na carta com os dados de acesso HAN. Se não estiver na sua rede, o computador do ioBroker precisa de um segundo endereço nessa gama (p. ex. 192.168.100.x) ou o router de uma rota. O gateway só permite um início de sessão de cada vez: enquanto o TRuDI estiver ligado, o adaptador espera pela próxima leitura."
+    "text_network": "Nota sobre o endereço: o operador de medição define o endereço da tomada HAN; encontra-o na carta com os dados de acesso HAN. Os gateways PPC usam frequentemente 192.168.1.200, outros p. ex. 192.168.178.200 ou 192.168.168.168. O gateway não responde a ping; teste-o abrindo https://<endereço> num navegador. Se o endereço não estiver na sua rede doméstica, o host ioBroker precisa de um segundo endereço nessa faixa ou o router de uma rota. Alguns operadores só permitem o acesso HAN com TRuDI; nesse caso o adaptador não consegue entrar. O gateway permite apenas um login de cada vez: enquanto o TRuDI estiver ligado, o adaptador espera pela próxima leitura."
 }

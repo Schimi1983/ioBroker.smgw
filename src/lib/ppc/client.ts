@@ -1,4 +1,5 @@
 import { request as httpsRequest, Agent } from 'node:https';
+import type { TLSSocket } from 'node:tls';
 import { type DigestChallenge, digestHeader, parseChallenge } from '../digest';
 import { isLocked, pageMessage, parseToken } from './parse';
 
@@ -6,7 +7,7 @@ import { isLocked, pageMessage, parseToken } from './parse';
 export const HAN_PATH = '/cgi-bin/hanservice.cgi';
 
 /** Why a gateway session failed. */
-export type ErrorKind = 'auth' | 'locked' | 'network' | 'protocol';
+export type ErrorKind = 'auth' | 'certificate' | 'locked' | 'network' | 'protocol';
 
 /** Error with a category, so the adapter can decide whether to try again. */
 export class GatewayError extends Error {
@@ -32,12 +33,14 @@ interface Answer {
 
 /** Connection settings. */
 export interface ClientOptions {
-    /** Base address, e.g. "https://192.168.100.100" */
+    /** Base address, e.g. "https://192.168.1.200" */
     host: string;
     username: string;
     password: string;
     /** Limit for one request in milliseconds */
     timeoutMs: number;
+    /** SHA-256 fingerprint of the certificate seen before; no request with credentials goes to another one */
+    fingerprint?: string;
 }
 
 /**
@@ -51,6 +54,7 @@ export class SmgwSession {
     private nc = 0;
     private cookie = '';
     private token: string | null = null;
+    private seenFingerprint = '';
 
     /** @param options connection settings */
     constructor(private readonly options: ClientOptions) {
@@ -58,6 +62,11 @@ export class SmgwSession {
         // The gateway presents a self-signed certificate issued to itself (BSI TR-03109); there is no CA
         // that could verify it, so certificate checks are switched off for this one connection only.
         this.agent = new Agent({ rejectUnauthorized: false, keepAlive: true, maxSockets: 1 });
+    }
+
+    /** SHA-256 fingerprint of the gateway certificate, known after the first answer. */
+    get fingerprint(): string {
+        return this.seenFingerprint;
     }
 
     /** True while logged in. */
@@ -111,6 +120,17 @@ export class SmgwSession {
     }
 
     /**
+     * Asks without credentials whether the gateway offers the HAN interface of BSI TR-03109-1 (path "/smgw/").
+     * Current PPC firmware answers 404; the request does not appear in the gateway log.
+     *
+     * @returns HTTP status of the answer
+     */
+    async probeHanApi(): Promise<number> {
+        const answer = await this.raw('GET', null, new URL('/smgw/', this.url), false);
+        return answer.status;
+    }
+
+    /**
      * Ends the session. Errors are ignored: the gateway ends a forgotten session by itself after a while.
      */
     async logout(): Promise<void> {
@@ -156,17 +176,19 @@ export class SmgwSession {
      *
      * @param method GET or POST
      * @param body form body for POST
+     * @param url address, default the HAN page
+     * @param withAuth send session cookie and Digest answer
      */
-    private raw(method: 'GET' | 'POST', body: string | null): Promise<Answer> {
+    private raw(method: 'GET' | 'POST', body: string | null, url = this.url, withAuth = true): Promise<Answer> {
         const headers: Record<string, string | number> = { Accept: 'text/html' };
-        if (this.cookie) {
+        if (this.cookie && withAuth) {
             headers.Cookie = this.cookie;
         }
         if (body !== null) {
             headers['Content-Type'] = 'application/x-www-form-urlencoded';
             headers['Content-Length'] = Buffer.byteLength(body);
         }
-        if (this.challenge) {
+        if (this.challenge && withAuth) {
             this.nc++;
             headers.Authorization = digestHeader(
                 this.challenge,
@@ -179,7 +201,7 @@ export class SmgwSession {
         }
         return new Promise((resolve, reject) => {
             const req = httpsRequest(
-                this.url,
+                url,
                 { method, agent: this.agent, headers, signal: AbortSignal.timeout(this.options.timeoutMs) },
                 res => {
                     const chunks: Buffer[] = [];
@@ -195,14 +217,39 @@ export class SmgwSession {
                     res.on('error', err => reject(new GatewayError('network', err.message)));
                 },
             );
+            // Trust on first use: the certificate cannot be verified against a CA (see constructor), but it must
+            // stay the same. The check runs before the request is written, so no credentials go to another device.
+            req.on('socket', socket => {
+                const tls = socket as TLSSocket;
+                const check = (): void => {
+                    const fp = tls.getPeerCertificate()?.fingerprint256 ?? '';
+                    this.seenFingerprint = fp;
+                    if (this.options.fingerprint && fp !== this.options.fingerprint) {
+                        req.destroy(
+                            new GatewayError(
+                                'certificate',
+                                `The gateway at ${this.url.host} presents a different certificate than before`,
+                            ),
+                        );
+                    }
+                };
+                // A kept-alive socket already knows the certificate; a new one learns it during the handshake.
+                if (tls.getPeerCertificate?.()?.fingerprint256) {
+                    check();
+                } else {
+                    tls.once('secureConnect', check);
+                }
+            });
             req.on('error', err =>
                 reject(
-                    new GatewayError(
-                        'network',
-                        err.name === 'TimeoutError' || err.name === 'AbortError'
-                            ? `No answer from ${this.url.host} within ${this.options.timeoutMs / 1000} s`
-                            : `${this.url.host}: ${err.message}`,
-                    ),
+                    err instanceof GatewayError
+                        ? err
+                        : new GatewayError(
+                              'network',
+                              err.name === 'TimeoutError' || err.name === 'AbortError'
+                                  ? `No answer from ${this.url.host} within ${this.options.timeoutMs / 1000} s`
+                                  : `${this.url.host}: ${err.message}`,
+                          ),
                 ),
             );
             if (body !== null) {
@@ -214,7 +261,7 @@ export class SmgwSession {
 }
 
 /**
- * Turns the address from the settings into a base URL: "192.168.100.100" becomes "https://192.168.100.100".
+ * Turns the address from the settings into a base URL: "192.168.1.200" becomes "https://192.168.1.200".
  * IPv6 addresses are put in brackets.
  *
  * @param host address from the settings

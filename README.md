@@ -38,19 +38,21 @@ The adapter is made for **Germany**: smart meter gateways with a HAN interface o
 2. A **network cable** from the HAN socket of the gateway to your router or switch. The HAN socket is the network socket labelled "HAN"; do not use the sockets labelled WAN, LMN or CLS.
 
    ![Meter, gateway with HAN socket, router and ioBroker](doc/connection.svg)
-3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. Often it is `192.168.100.100`, some operators use an address from your home network (e.g. `192.168.1.200`). If it is not in your home network, give the ioBroker host a second address in that range (e.g. `192.168.100.x`) or add a route in your router.
+3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. PPC gateways often use `192.168.1.200`, others e.g. `192.168.178.200` or `192.168.168.168`. If it is not in your home network, give the ioBroker host a second address in that range or add a route in your router.
 4. **ioBroker** with Node.js 22 or newer, js-controller 6.0.11 or newer and Admin 7.6.20 or newer.
 
-Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password.
+Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password. The gateway does not answer `ping`, so a failed ping says nothing.
+
+Some meter operators allow the HAN access only with their TRuDI software or do not offer a web login at all. Then the adapter cannot log in; ask your meter operator.
 
 ## Settings
 
 | Setting | Meaning |
 | --- | --- |
 | Manufacturer | Manufacturer of the gateway (printed on the front) |
-| Address of the gateway | IP address or host name, e.g. `192.168.100.100` |
+| Address of the gateway | IP address or host name, e.g. `192.168.1.200` |
 | HAN user name / password | From your meter operator. The password is stored encrypted. |
-| Read the gateway | Every 15 minutes (default), every 30 minutes or every hour |
+| Read the gateway | Every 15 minutes, every 30 minutes (default) or every hour. Every reading is a login that the gateway writes into its log, so reading less often keeps that log small. |
 
 **Important:** several wrong passwords lock the HAN access of the gateway for a while. After a rejected login the adapter therefore stops reading and reports this in the log. Correct the access data and save; the adapter then starts again.
 
@@ -72,6 +74,7 @@ Below `smgw.0` (`<meter>` is the meter number, e.g. `1abc0012345678`):
 | `<meter>.tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
 | `info.connection` | Last reading succeeded |
 | `info.firmware` | Firmware of the gateway |
+| `info.certificate` | Fingerprint of the gateway certificate stored at the first login |
 | `info.lastSync` | Date and time of the last contact of the gateway with the meter operator |
 
 Which values exist depends on what your meter operator set up in the gateway. Many gateways only provide the import; feed-in appears automatically once the gateway delivers it. If the meter operator changes or removes the time-variable tariff, the adapter follows on its own (at the latest the next day). Water and heat meters are not shown yet; if you have one at your gateway, please open an issue with the debug log. If several meters are connected to the gateway (e.g. in an apartment building), each meter gets its own folder; the HAN login only shows the meters assigned to you.
@@ -81,6 +84,7 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 - **No connection:** check the address and whether ioBroker can reach it (see "What you need", point 3).
 - **"rejected the HAN user name or password":** check the access data. If they are correct, the meter operator may have to activate the HAN access.
 - **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
+- **"presents a different certificate than before":** the adapter stores the certificate of the gateway at the first login and afterwards only talks to that gateway. If your meter operator replaced or updated the gateway, click **Accept new certificate** in the settings of the instance.
 - **TRuDI cannot log in:** the adapter is reading just now. Try again after a few seconds.
 - **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
 
@@ -101,6 +105,10 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 -->
 ### **WORK IN PROGRESS**
 
+- (Schimi1983) Default interval for new instances is now 30 minutes (fewer logins in the gateway log)
+- (Schimi1983) The certificate of the gateway is stored at the first login; a different certificate stops reading until it is accepted in the settings
+- (Schimi1983) The adapter tells in the log if a new firmware offers the BSI HAN interface
+- (Schimi1983) Address hints in the guide and settings corrected
 - (Schimi1983) Errors in timed tasks are logged instead of crashing the adapter
 - (Schimi1983) Unsupported gateway type in the settings is reported
 

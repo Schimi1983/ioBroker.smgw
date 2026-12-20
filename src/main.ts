@@ -97,7 +97,7 @@ function meterKey(meterId: string): string {
 class Smgw extends utils.Adapter {
     private pollTimer: ioBroker.Timeout | undefined;
     private stageTimer: ioBroker.Timeout | undefined;
-    private intervalMin = 15;
+    private intervalMin = 30;
     private busy = false;
     /** HAN session of a running poll */
     private session: SmgwSession | null = null;
@@ -108,19 +108,24 @@ class Smgw extends utils.Adapter {
     /** Time-variable tariffs by profile name */
     private readonly tariffs = new Map<string, TariffCache>();
     private readonly created = new Set<string>();
+    /** Accepted certificate fingerprint of the gateway, empty until the first successful login */
+    private fingerprint = '';
+    /** Firmware for which the BSI HAN interface was last looked for */
+    private probedFirmware: string | null = null;
 
     /** @param options adapter options */
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({ ...options, name: 'smgw' });
         this.on('ready', this.onReady.bind(this));
         this.on('unload', this.onUnload.bind(this));
+        this.on('message', this.onMessage.bind(this));
     }
 
     /** Checks the settings and starts polling. */
     private async onReady(): Promise<void> {
         await this.setState('info.connection', false, true);
         const cfg = this.config;
-        this.intervalMin = ALLOWED_INTERVALS.includes(Number(cfg.interval)) ? Number(cfg.interval) : 15;
+        this.intervalMin = ALLOWED_INTERVALS.includes(Number(cfg.interval)) ? Number(cfg.interval) : 30;
         try {
             const sys = await this.getForeignObjectAsync('system.config');
             this.stageWord = sys?.common?.language === 'de' ? 'Stufe' : 'stage';
@@ -137,11 +142,32 @@ class Smgw extends utils.Adapter {
             );
             return;
         }
+        const stored = await this.getStateAsync('info.certificate');
+        this.fingerprint = typeof stored?.val === 'string' ? stored.val : '';
         this.log.info(`Reading the gateway every ${this.intervalMin} minutes`);
         this.pollTimer = this.setTimeout(
             () => void this.poll().catch(e => this.log.error(`Polling failed: ${String(e)}`)),
             2_000,
         );
+    }
+
+    /**
+     * Button "accept new certificate" in the settings: forgets the stored certificate and starts again.
+     *
+     * @param obj message from the settings page
+     */
+    private onMessage(obj: ioBroker.Message): void {
+        if (obj?.command !== 'acceptCertificate') {
+            return;
+        }
+        void (async () => {
+            await this.writeState('info.certificate', '', { name: NAMES.certificate, type: 'string', role: 'text' });
+            this.log.info('The stored certificate of the gateway was reset; the next login stores the new one');
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, { result: 'OK' }, obj.callback);
+            }
+            this.restart();
+        })().catch(e => this.log.error(`Resetting the certificate failed: ${String(e)}`));
     }
 
     /**
@@ -199,6 +225,7 @@ class Smgw extends utils.Adapter {
             username: this.config.username.trim(),
             password: this.config.password,
             timeoutMs: REQUEST_TIMEOUT_MS,
+            fingerprint: this.fingerprint || undefined,
         });
         this.session = session;
         let pause = 0;
@@ -206,7 +233,12 @@ class Smgw extends utils.Adapter {
         try {
             const now = new Date();
             const start = await session.login();
-            await this.writeFooter(start);
+            await this.rememberCertificate(session.fingerprint);
+            const firmware = await this.writeFooter(start);
+            if (firmware !== this.probedFirmware) {
+                this.probedFirmware = firmware;
+                await this.lookForHanApi(session);
+            }
             const meters = parseMeters(await session.post({ action: 'meterform' }));
             if (meters.length === 0) {
                 this.log.warn('The gateway lists no meter for this HAN user');
@@ -231,7 +263,12 @@ class Smgw extends utils.Adapter {
             await this.setState('info.connection', false, true);
             const e = err instanceof GatewayError ? err : new GatewayError('protocol', String(err));
             this.failures++;
-            if (e.kind === 'auth') {
+            if (e.kind === 'certificate') {
+                this.log.error(
+                    `${e.message}. Reading is stopped so that no access data goes to an unknown device. If the gateway was replaced or updated by your meter operator, click "Accept new certificate" in the settings of this instance.`,
+                );
+                stop = true;
+            } else if (e.kind === 'auth') {
                 // Every failed login counts towards the lock of the HAN login, so do not try again.
                 this.log.error(
                     `${e.message}. Polling is stopped so that the gateway does not lock the HAN access. Please check user name and password in the settings.`,
@@ -259,11 +296,51 @@ class Smgw extends utils.Adapter {
     }
 
     /**
+     * Stores the certificate fingerprint after the first successful login (trust on first use).
+     *
+     * @param fingerprint SHA-256 fingerprint presented by the gateway
+     */
+    private async rememberCertificate(fingerprint: string): Promise<void> {
+        if (this.fingerprint || !fingerprint) {
+            return;
+        }
+        this.fingerprint = fingerprint;
+        await this.writeState('info.certificate', fingerprint, {
+            name: NAMES.certificate,
+            type: 'string',
+            role: 'text',
+        });
+        this.log.info('Certificate of the gateway stored; from now on the adapter only talks to this gateway');
+    }
+
+    /**
+     * Looks once per firmware whether the gateway offers the HAN interface of BSI TR-03109-1, which would allow
+     * live values. The request carries no access data and does not appear in the gateway log.
+     *
+     * @param session open session
+     */
+    private async lookForHanApi(session: SmgwSession): Promise<void> {
+        try {
+            const status = await session.probeHanApi();
+            if (status === 404) {
+                this.log.debug('The gateway does not offer the BSI HAN interface (HTTP 404)');
+            } else {
+                this.log.info(
+                    `The gateway answers on the BSI HAN interface (HTTP ${status}). Live values may become possible; please tell the developer in an issue: https://github.com/Schimi1983/ioBroker.smgw/issues`,
+                );
+            }
+        } catch (e) {
+            this.log.debug(`Looking for the BSI HAN interface failed: ${String(e)}`);
+        }
+    }
+
+    /**
      * Firmware and last synchronisation from the page footer.
      *
      * @param html start page
+     * @returns firmware version, null if not shown
      */
-    private async writeFooter(html: string): Promise<void> {
+    private async writeFooter(html: string): Promise<string | null> {
         const footer = parseFooter(html);
         if (footer.firmware) {
             await this.writeState('info.firmware', footer.firmware, {
@@ -281,6 +358,7 @@ class Smgw extends utils.Adapter {
                 role: 'date',
             });
         }
+        return footer.firmware;
     }
 
     /**

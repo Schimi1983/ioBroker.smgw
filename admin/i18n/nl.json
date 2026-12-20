@@ -1,10 +1,12 @@
 {
+    "button_acceptCertificate": "Nieuw certificaat accepteren",
     "header_gateway": "Verbinding met de slimme-metergateway",
     "header_polling": "Hoe vaak uitlezen",
     "header_support": "Ontwikkeling steunen",
+    "help_acceptCertificate": "Alleen nodig als het log een ander certificaat meldt, bijv. nadat het meetbedrijf de gateway heeft vervangen",
     "help_gatewayType": "Staat op de voorkant van de gateway",
-    "help_host": "IP-adres van de HAN-aansluiting, uit de brief van uw meetbedrijf (vaak 192.168.100.100)",
-    "help_interval": "De gateway slaat elke 15 minuten een nieuwe waarde op. Gemiste kwartieren worden later met hun eigen tijd opgehaald, minder vaak uitlezen kost dus niets. Blokkeert de gateway de toegang, kies dan een langere interval.",
+    "help_host": "IP-adres van de HAN-aansluiting, uit de brief van je meetbedrijf (PPC-gateways gebruiken vaak 192.168.1.200)",
+    "help_interval": "De gateway slaat elke 15 minuten een nieuwe waarde op. Gemiste kwartieren worden later met hun eigen tijd opgehaald, dus minder vaak lezen verliest niets. Elke uitlezing is een aanmelding die de gateway in zijn logboek schrijft; elke 30 minuten (standaard) houdt dat logboek klein.",
     "help_password": "Wordt versleuteld opgeslagen. Meerdere foute wachtwoorden blokkeren de HAN-toegang een tijdje, daarom stopt de adapter na een geweigerde aanmelding.",
     "help_username": "Uit de brief van uw meetbedrijf (dezelfde gegevens als voor TRuDI)",
     "label_gatewayType": "Fabrikant van de gateway",
@@ -19,5 +21,5 @@
     "option_30": "elke 30 minuten",
     "option_60": "elk uur",
     "text_intro": "Uw slimme-metergateway heeft een aansluiting voor uw thuisnetwerk (HAN). Daarlangs leest deze adapter de waarden die de gateway opslaat: meterstanden elke 15 minuten en, indien aanwezig, het tijdsafhankelijke tarief. U hebt een netwerkkabel van de HAN-aansluiting naar uw router nodig en de HAN-toegangsgegevens (gebruikersnaam en wachtwoord) van uw meetbedrijf. De HAN-aansluiting is de netwerkaansluiting op de gateway met het opschrift \"HAN\" – gebruik niet de aansluitingen WAN, LMN of CLS.",
-    "text_network": "Over het adres: het meetbedrijf legt het adres van de HAN-aansluiting vast. Vaak is het 192.168.100.100, maar sommige bedrijven gebruiken een adres uit uw thuisnetwerk (bijv. 192.168.1.200). U vindt het in de brief met de HAN-toegangsgegevens. Ligt het niet in uw thuisnetwerk, dan heeft de ioBroker-computer een tweede adres in dat bereik nodig (bijv. 192.168.100.x) of uw router een route ernaartoe. De gateway staat maar één aanmelding tegelijk toe: zolang TRuDI is aangemeld, wacht de adapter op de volgende uitlezing."
+    "text_network": "Opmerking over het adres: het meetbedrijf stelt het adres van de HAN-aansluiting in; je vindt het in de brief met de HAN-toegangsgegevens. PPC-gateways gebruiken vaak 192.168.1.200, andere bijv. 192.168.178.200 of 192.168.168.168. De gateway reageert niet op ping; test hem door https://<adres> in een browser te openen. Ligt het adres niet in je thuisnetwerk, dan heeft de ioBroker-host een tweede adres in dat bereik nodig of je router een route ernaartoe. Sommige meetbedrijven staan HAN-toegang alleen met TRuDI toe; dan kan de adapter niet inloggen. De gateway staat maar één aanmelding tegelijk toe: zolang TRuDI is aangemeld, wacht de adapter op de volgende uitlezing."
 }

@@ -1,10 +1,12 @@
 {
+    "button_acceptCertificate": "Zaakceptuj nowy certyfikat",
     "header_gateway": "Połączenie z bramą licznika inteligentnego",
     "header_polling": "Jak często odczytywać",
     "header_support": "Wesprzyj rozwój",
+    "help_acceptCertificate": "Potrzebne tylko, gdy dziennik zgłasza inny certyfikat, np. po wymianie bramy przez operatora",
     "help_gatewayType": "Widnieje na przodzie bramy",
-    "help_host": "Adres IP gniazda HAN z pisma operatora pomiarów (często 192.168.100.100)",
-    "help_interval": "Brama zapisuje nową wartość co 15 minut. Pominięte kwadranse są pobierane później z ich własnym czasem, więc rzadszy odczyt niczego nie traci. Jeśli brama zablokuje dostęp, wybierz dłuższy odstęp.",
+    "help_host": "Adres IP gniazda HAN z pisma operatora pomiarowego (bramy PPC często używają 192.168.1.200)",
+    "help_interval": "Brama zapisuje nową wartość co 15 minut. Pominięte kwadranse są pobierane później z ich własnym czasem, więc rzadsze odczyty niczego nie tracą. Każdy odczyt to logowanie, które brama zapisuje w swoim dzienniku; co 30 minut (domyślnie) dziennik pozostaje mały.",
     "help_password": "Przechowywane w postaci zaszyfrowanej. Kilka błędnych haseł blokuje na pewien czas dostęp HAN, dlatego adapter zatrzymuje się po odrzuconym logowaniu.",
     "help_username": "Z pisma operatora pomiarów (te same dane co do TRuDI)",
     "label_gatewayType": "Producent bramy",
@@ -19,5 +21,5 @@
     "option_30": "co 30 minut",
     "option_60": "co godzinę",
     "text_intro": "Brama licznika ma gniazdo dla sieci domowej (HAN). Przez nie adapter odczytuje wartości zapisane w bramie: stany licznika co 15 minut i, jeśli jest, taryfę zmienną w czasie. Potrzebny jest kabel sieciowy z gniazda HAN do routera oraz dane dostępu HAN (nazwa użytkownika i hasło) od operatora pomiarów. Gniazdo HAN to gniazdo sieciowe bramki z napisem „HAN” – nie używaj gniazd WAN, LMN ani CLS.",
-    "text_network": "O adresie: adres gniazda HAN ustala operator pomiarów. Często jest to 192.168.100.100, ale niektórzy operatorzy ustawiają adres z twojej sieci domowej (np. 192.168.1.200). Znajdziesz go w piśmie z danymi dostępu HAN. Jeśli nie leży w twojej sieci, komputer z ioBroker potrzebuje drugiego adresu z tego zakresu (np. 192.168.100.x) albo router trasy do niego. Brama pozwala tylko na jedno logowanie naraz: dopóki zalogowany jest TRuDI, adapter czeka na następny odczyt."
+    "text_network": "Uwaga dotycząca adresu: adres gniazda HAN ustala operator pomiarowy; znajdziesz go w piśmie z danymi dostępowymi HAN. Bramy PPC często używają 192.168.1.200, inne np. 192.168.178.200 lub 192.168.168.168. Brama nie odpowiada na ping; sprawdź ją, otwierając https://<adres> w przeglądarce. Jeśli adres nie należy do sieci domowej, host ioBroker potrzebuje drugiego adresu z tego zakresu albo router trasy. Niektórzy operatorzy zezwalają na dostęp HAN tylko przez TRuDI; wtedy adapter nie może się zalogować. Brama pozwala tylko na jedno logowanie naraz: gdy TRuDI jest zalogowane, adapter czeka na następny odczyt."
 }

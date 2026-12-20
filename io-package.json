@@ -85,6 +85,7 @@
     },
     "loglevel": "info",
     "tier": 3,
+    "messagebox": true,
     "mode": "daemon",
     "type": "energy",
     "compact": true,
@@ -115,7 +116,7 @@
     "host": "",
     "username": "",
     "password": "",
-    "interval": 15
+    "interval": 30
   },
   "objects": [],
   "instanceObjects": [
