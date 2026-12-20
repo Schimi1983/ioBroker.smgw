@@ -78,7 +78,7 @@ Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway 
 
 - **Keine Verbindung:** Adresse prüfen und ob ioBroker sie erreicht (siehe „Was du brauchst“, Punkt 3).
 - **„rejected the HAN user name or password“:** Zugangsdaten prüfen. Stimmen sie, muss der Messstellenbetreiber den HAN-Zugang eventuell erst freischalten.
-- **„HAN access is locked“:** Zu viele falsche Anmeldungen. Der Adapter wartet 30 Minuten; melde dich in der Zeit nicht von Hand an.
+- **„HAN access is locked“:** Zu viele falsche Anmeldungen (fünf innerhalb von fünf Minuten, z. B. ein Browser mit altem Passwort). Das Gateway sperrt den Zugang für etwa fünf Minuten. Der Adapter versucht es beim nächsten regulären Abruf nach Ende der Sperre wieder; melde dich während der Sperre nicht von Hand an, jeder Versuch kann sie verlängern. Im Browser am besten ein Inkognito-Fenster und die volle Adresse `https://<Adresse>/cgi-bin/hanservice.cgi` nehmen; fragt er nach einem Zertifikat, auf Abbrechen klicken.
 - **„presents a different certificate than before“:** Der Adapter merkt sich beim ersten Anmelden das Zertifikat des Gateways und spricht danach nur noch mit diesem Gateway. Hat dein Messstellenbetreiber das Gateway getauscht oder aktualisiert, klicke in den Einstellungen der Instanz auf **Neues Zertifikat übernehmen**.
 - **„The gateway reports that it stopped measuring“:** Das Gateway hat selbst ein Problem festgestellt (z. B. Speicher voll, Uhrzeit ungültig) und zeichnet bis zur Behebung keine Werte auf. Sag deinem Messstellenbetreiber Bescheid; die Meldungsnummer in `info.lastProblem` hilft ihm.
 - **TRuDI kann sich nicht anmelden:** Der Adapter liest gerade. Nach ein paar Sekunden erneut versuchen.

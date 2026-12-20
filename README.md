@@ -85,7 +85,7 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 
 - **No connection:** check the address and whether ioBroker can reach it (see "What you need", point 3).
 - **"rejected the HAN user name or password":** check the access data. If they are correct, the meter operator may have to activate the HAN access.
-- **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
+- **"HAN access is locked":** too many wrong logins (five within five minutes, e.g. a browser with an old password). The gateway locks the access for about five minutes. The adapter tries again at the next regular reading after the lock; do not log in by hand during the lock, every attempt can extend it. In the browser use a private window and the full address `https://<address>/cgi-bin/hanservice.cgi`; if it asks for a certificate, click Cancel.
 - **"presents a different certificate than before":** the adapter stores the certificate of the gateway at the first login and afterwards only talks to that gateway. If your meter operator replaced or updated the gateway, click **Accept new certificate** in the settings of the instance.
 - **"The gateway reports that it stopped measuring":** the gateway itself found a problem (e.g. full memory, invalid time). It does not record values until it is fixed. Tell your meter operator; the message number in `info.lastProblem` helps them.
 - **TRuDI cannot log in:** the adapter is reading just now. Try again after a few seconds.
@@ -106,6 +106,10 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) After a lock of the HAN access the adapter tries again at the next regular reading once the lock has ended, instead of waiting 30 minutes (30 minutes remain if the gateway names no time)
+
 ### 0.2.0 (2026-12-20)
 
 - (Schimi1983) Once a day the adapter looks through the gateway log and reports warnings and errors (e.g. stopped measuring, full memory, self test with errors) in the log and in `info.measuring` / `info.lastProblem`
