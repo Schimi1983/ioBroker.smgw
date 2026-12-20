@@ -459,3 +459,44 @@ export function parseTarification(html: string): RegisterSnapshot[] {
 export function isLocked(html: string): boolean {
     return /gesperrt/i.test(pageMessage(html));
 }
+
+/** One entry of the consumer log of the gateway. */
+export interface LogEntry {
+    /** German time text of the gateway, e.g. "2026-12-16 17:00:44" */
+    time: string;
+    /** INFO, WARNING, ERROR or FATAL */
+    level: string;
+    /** Message number, e.g. 10228 for a login (see the appendix of the PPC consumer manual) */
+    id: number;
+    text: string;
+    /** Outcome "erfolgreich" (successful) */
+    ok: boolean;
+}
+
+/**
+ * Entries of the log page, newest first as the gateway lists them.
+ *
+ * @param html page of the action "log"
+ */
+export function parseLog(html: string): LogEntry[] {
+    const entries: LogEntry[] = [];
+    for (const row of html.matchAll(/<tr id='table_log_line'>([\s\S]*?)<\/tr>/gi)) {
+        const cell = (name: string): string => {
+            const c = new RegExp(`<td id='table_logs_col_${name}'[^>]*>([\\s\\S]*?)</td>`, 'i').exec(row[1]);
+            return c ? textOf(c[1]) : '';
+        };
+        const id = Number(cell('logid'));
+        const time = cell('zeit');
+        if (!time || !Number.isFinite(id)) {
+            continue;
+        }
+        entries.push({
+            time,
+            level: cell('loglevel').toUpperCase(),
+            id,
+            text: cell('msgtext'),
+            ok: /erfolgreich|success/i.test(cell('outcome')),
+        });
+    }
+    return entries;
+}

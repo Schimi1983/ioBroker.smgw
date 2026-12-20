@@ -38,7 +38,7 @@ The adapter is made for **Germany**: smart meter gateways with a HAN interface o
 2. A **network cable** from the HAN socket of the gateway to your router or switch. The HAN socket is the network socket labelled "HAN"; do not use the sockets labelled WAN, LMN or CLS.
 
    ![Meter, gateway with HAN socket, router and ioBroker](doc/connection.svg)
-3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. PPC gateways often use `192.168.1.200`, others e.g. `192.168.178.200` or `192.168.168.168`. If it is not in your home network, give the ioBroker host a second address in that range or add a route in your router.
+3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. PPC gateways use `192.168.1.200` from the factory, others e.g. `192.168.178.200` or `192.168.168.168`. If it is not in your home network, give the ioBroker host a second address in that range or add a route in your router. If the meter operator switched the gateway to DHCP, your router assigns the address; look it up in the router.
 4. **ioBroker** with Node.js 22 or newer, js-controller 6.0.11 or newer and Admin 7.6.20 or newer.
 
 Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password. The gateway does not answer `ping`, so a failed ping says nothing.
@@ -74,6 +74,8 @@ Below `smgw.0` (`<meter>` is the meter number, e.g. `1abc0012345678`):
 | `<meter>.tariff.stage1.today` / `.month` … | Consumption per stage in kWh |
 | `info.connection` | Last reading succeeded |
 | `info.firmware` | Firmware of the gateway |
+| `info.measuring` | `false` if the gateway reports in its log that it stopped measuring |
+| `info.lastProblem` | Last warning or error from the gateway log, with time and message number |
 | `info.certificate` | Fingerprint of the gateway certificate stored at the first login |
 | `info.lastSync` | Date and time of the last contact of the gateway with the meter operator |
 
@@ -85,6 +87,7 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 - **"rejected the HAN user name or password":** check the access data. If they are correct, the meter operator may have to activate the HAN access.
 - **"HAN access is locked":** too many wrong logins. The adapter waits 30 minutes; do not log in by hand during this time.
 - **"presents a different certificate than before":** the adapter stores the certificate of the gateway at the first login and afterwards only talks to that gateway. If your meter operator replaced or updated the gateway, click **Accept new certificate** in the settings of the instance.
+- **"The gateway reports that it stopped measuring":** the gateway itself found a problem (e.g. full memory, invalid time). It does not record values until it is fixed. Tell your meter operator; the message number in `info.lastProblem` helps them.
 - **TRuDI cannot log in:** the adapter is reading just now. Try again after a few seconds.
 - **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
 
@@ -103,6 +106,10 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Once a day the adapter looks through the gateway log and reports warnings and errors (e.g. stopped measuring, full memory, self test with errors) in the log and in `info.measuring` / `info.lastProblem`
+
 ### 0.1.0 (2026-12-20)
 
 - (Schimi1983) Default interval for new instances is now one hour (fewer logins in the gateway log, history stays complete)

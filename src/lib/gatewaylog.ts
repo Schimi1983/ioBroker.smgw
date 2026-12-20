@@ -1,0 +1,61 @@
+import type { LogEntry } from './ppc/parse';
+
+/** Messages after which the gateway no longer measures (PPC consumer manual, appendix of log messages). */
+const STOPPED = new Set([10098, 10223, 10238, 10259, 10260, 10271]);
+/** "Der Messbetrieb wird wieder aufgenommen." */
+const RESUMED = 10261;
+/** The consumer log reached its maximum size; older entries are overwritten from now on. */
+const LOG_WRAPS = 10253;
+/** A restart stops measuring for a moment; a resume within this time is normal. */
+const RESTART_MS = 10 * 60_000;
+
+/** Result of looking through log entries. */
+export interface LogReview {
+    /** Whether the gateway measures after the last entry */
+    measuring: boolean;
+    /** Warnings and errors, oldest first */
+    problems: LogEntry[];
+    /** The gateway reported that the consumer log starts to overwrite old entries */
+    logWraps: boolean;
+}
+
+/**
+ * Looks through log entries for states that the user should know about.
+ *
+ * @param entries log entries in any order
+ * @param measuringBefore state before the first entry
+ * @param timeOf converts the gateway time text into a moment
+ */
+export function reviewLog(
+    entries: LogEntry[],
+    measuringBefore: boolean,
+    timeOf: (text: string) => Date | null,
+): LogReview {
+    const list = entries
+        .map(e => ({ e, t: timeOf(e.time)?.getTime() ?? 0 }))
+        .sort((a, b) => a.t - b.t || a.e.id - b.e.id);
+    let measuring = measuringBefore;
+    let logWraps = false;
+    const problems: LogEntry[] = [];
+    list.forEach(({ e, t }, i) => {
+        if (e.id === LOG_WRAPS) {
+            logWraps = true;
+        }
+        if (e.id === RESUMED) {
+            measuring = true;
+            return;
+        }
+        if (STOPPED.has(e.id)) {
+            measuring = false;
+            const resumedSoon = list.slice(i + 1).some(n => n.e.id === RESUMED && n.t - t <= RESTART_MS);
+            if (e.id === 10260 && resumedSoon) {
+                // short stop during a restart of the gateway
+                return;
+            }
+        }
+        if (e.level === 'WARNING' || e.level === 'ERROR' || e.level === 'FATAL' || !e.ok) {
+            problems.push(e);
+        }
+    });
+    return { measuring, problems, logWraps };
+}

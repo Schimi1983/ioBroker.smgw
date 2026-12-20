@@ -4,11 +4,14 @@
  */
 import * as utils from '@iobroker/adapter-core';
 import { GatewayError, SmgwSession } from './lib/ppc/client';
+import { reviewLog } from './lib/gatewaylog';
 import { averagePowers, BOUNDARY_WINDOW_MS, boundaryReading, consumption, type Reading } from './lib/energy';
 import {
     fieldsForAction,
     type Meter,
     parseFooter,
+    parseLog,
+    type LogEntry,
     parseMeters,
     parseMeterValues,
     parseTariffProfile,
@@ -29,6 +32,10 @@ const POLL_OFFSET_MS = 2 * 60_000;
 /** Pause after the gateway reported that the HAN login is locked. */
 const LOCKED_PAUSE_MS = 30 * 60_000;
 const ALLOWED_INTERVALS = [15, 30, 60];
+/** How often the consumer log of the gateway is looked through. */
+const LOG_REVIEW_MS = 24 * 3600_000;
+/** Length of one log query; the gateway shows at most 100 entries per query. */
+const LOG_CHUNK_MS = 6 * 3600_000;
 
 /** What a meter value series measures, by OBIS code. */
 interface SeriesKind {
@@ -112,6 +119,12 @@ class Smgw extends utils.Adapter {
     private fingerprint = '';
     /** Firmware for which the BSI HAN interface was last looked for */
     private probedFirmware: string | null = null;
+    /** End of the range of the last log review */
+    private logReviewedUntil = 0;
+    /** Whether the gateway measures, according to its log */
+    private measuring = true;
+    /** Gateway time text of the newest problem already reported */
+    private lastProblemTime = '';
 
     /** @param options adapter options */
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
@@ -144,6 +157,10 @@ class Smgw extends utils.Adapter {
         }
         const stored = await this.getStateAsync('info.certificate');
         this.fingerprint = typeof stored?.val === 'string' ? stored.val : '';
+        const measuring = await this.getStateAsync('info.measuring');
+        this.measuring = measuring?.val !== false;
+        const problem = await this.getStateAsync('info.lastProblem');
+        this.lastProblemTime = typeof problem?.val === 'string' ? problem.val.slice(0, 19) : '';
         this.log.info(`Reading the gateway every ${this.intervalMin} minutes`);
         this.pollTimer = this.setTimeout(
             () => void this.poll().catch(e => this.log.error(`Polling failed: ${String(e)}`)),
@@ -251,6 +268,9 @@ class Smgw extends utils.Adapter {
                 now,
                 meters.map(m => m.meterId),
             );
+            if (now.getTime() - this.logReviewedUntil >= LOG_REVIEW_MS) {
+                await this.reviewGatewayLog(session, now);
+            }
             if (this.failures > 0) {
                 this.log.info('Connection to the gateway is back');
             }
@@ -332,6 +352,75 @@ class Smgw extends utils.Adapter {
         } catch (e) {
             this.log.debug(`Looking for the BSI HAN interface failed: ${String(e)}`);
         }
+    }
+
+    /**
+     * Looks once a day through the consumer log of the gateway for messages the user should know about:
+     * measuring stopped, full memory, self test with errors, invalid time, locked HAN access.
+     * Needs no extra login; errors are only logged, the readings are not affected.
+     *
+     * @param session open session
+     * @param now time of this poll
+     */
+    private async reviewGatewayLog(session: SmgwSession, now: Date): Promise<void> {
+        const from = this.logReviewedUntil || now.getTime() - LOG_REVIEW_MS;
+        const entries: LogEntry[] = [];
+        try {
+            await session.post({ action: 'logform' });
+            for (let start = from; start < now.getTime(); start += LOG_CHUNK_MS) {
+                const end = Math.min(start + LOG_CHUNK_MS, now.getTime());
+                const page = parseLog(
+                    await session.post({
+                        action: 'log',
+                        from: formatGatewayTime(new Date(start)),
+                        to: formatGatewayTime(new Date(end)),
+                    }),
+                );
+                if (page.length >= 100) {
+                    this.log.debug(
+                        `The gateway log may hold more entries between ${new Date(start).toISOString()} and ${new Date(end).toISOString()}`,
+                    );
+                }
+                entries.push(...page);
+            }
+        } catch (e) {
+            // try again tomorrow; the readings are not affected
+            this.logReviewedUntil = now.getTime();
+            this.log.debug(`Reading the gateway log failed: ${String(e)}`);
+            return;
+        }
+        this.logReviewedUntil = now.getTime();
+        const review = reviewLog(entries, this.measuring, parseGatewayTime);
+        for (const p of review.problems) {
+            if (p.time <= this.lastProblemTime) {
+                continue;
+            }
+            this.lastProblemTime = p.time;
+            this.log.warn(`The gateway reports (${p.time}, ID ${p.id}): ${p.text}`);
+            await this.writeState('info.lastProblem', `${p.time} ${p.text} (ID ${p.id})`, {
+                name: NAMES.lastProblem,
+                type: 'string',
+                role: 'text',
+            });
+        }
+        if (review.logWraps) {
+            this.log.info('The gateway log reached its maximum size; the gateway now overwrites its oldest entries');
+        }
+        if (review.measuring !== this.measuring) {
+            if (review.measuring) {
+                this.log.info('The gateway reports that it measures again');
+            } else {
+                this.log.error(
+                    'The gateway reports that it stopped measuring. Please tell your meter operator (Messstellenbetreiber).',
+                );
+            }
+        }
+        this.measuring = review.measuring;
+        await this.writeState('info.measuring', review.measuring, {
+            name: NAMES.measuring,
+            type: 'boolean',
+            role: 'indicator',
+        });
     }
 
     /**

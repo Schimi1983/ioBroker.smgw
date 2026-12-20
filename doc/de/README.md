@@ -31,7 +31,7 @@ Der Adapter ist für **Deutschland** gemacht: Smart-Meter-Gateways mit HAN-Schni
 2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch. Die HAN-Buchse ist die Netzwerkbuchse mit der Aufschrift „HAN“; die Buchsen WAN, LMN oder CLS nicht verwenden.
 
    ![Zähler, Gateway mit HAN-Buchse, Router und ioBroker](../connection.svg)
-3. Die **IP-Adresse** des Gateways. Sie legt der Messstellenbetreiber fest und steht im Schreiben mit den HAN-Zugangsdaten. PPC-Gateways nutzen oft `192.168.1.200`, andere z. B. `192.168.178.200` oder `192.168.168.168`. Liegt sie nicht in deinem Heimnetz, gib dem ioBroker-Rechner eine zweite Adresse aus diesem Bereich oder richte in deinem Router eine Route ein.
+3. Die **IP-Adresse** des Gateways. Sie legt der Messstellenbetreiber fest und steht im Schreiben mit den HAN-Zugangsdaten. PPC-Gateways haben ab Werk `192.168.1.200`, andere z. B. `192.168.178.200` oder `192.168.168.168`. Liegt sie nicht in deinem Heimnetz, gib dem ioBroker-Rechner eine zweite Adresse aus diesem Bereich oder richte in deinem Router eine Route ein. Hat der Messstellenbetreiber das Gateway auf DHCP gestellt, vergibt dein Router die Adresse; sie steht dann in der Geräteliste des Routers.
 4. **ioBroker** mit Node.js 22 oder neuer, js-controller 6.0.11 oder neuer und Admin 7.6.20 oder neuer.
 
 So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort. Das Gateway antwortet nicht auf `ping`, ein fehlgeschlagener Ping sagt also nichts.
@@ -67,6 +67,8 @@ Unter `smgw.0` (`<Zähler>` ist die Zählernummer, z. B. `1abc0012345678`):
 | `<Zähler>.tariff.stage1.today` / `.month` … | Verbrauch je Stufe in kWh |
 | `info.connection` | Letztes Auslesen erfolgreich |
 | `info.firmware` | Firmware des Gateways |
+| `info.measuring` | `false`, wenn das Gateway in seinem Logbuch meldet, dass es nicht mehr misst |
+| `info.lastProblem` | Letzte Warnung oder letzter Fehler aus dem Gateway-Logbuch, mit Uhrzeit und Meldungsnummer |
 | `info.certificate` | Fingerabdruck des Gateway-Zertifikats, gespeichert beim ersten Anmelden |
 | `info.lastSync` | Datum und Uhrzeit des letzten Kontakts des Gateways mit dem Messstellenbetreiber |
 
@@ -78,6 +80,7 @@ Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway 
 - **„rejected the HAN user name or password“:** Zugangsdaten prüfen. Stimmen sie, muss der Messstellenbetreiber den HAN-Zugang eventuell erst freischalten.
 - **„HAN access is locked“:** Zu viele falsche Anmeldungen. Der Adapter wartet 30 Minuten; melde dich in der Zeit nicht von Hand an.
 - **„presents a different certificate than before“:** Der Adapter merkt sich beim ersten Anmelden das Zertifikat des Gateways und spricht danach nur noch mit diesem Gateway. Hat dein Messstellenbetreiber das Gateway getauscht oder aktualisiert, klicke in den Einstellungen der Instanz auf **Neues Zertifikat übernehmen**.
+- **„The gateway reports that it stopped measuring“:** Das Gateway hat selbst ein Problem festgestellt (z. B. Speicher voll, Uhrzeit ungültig) und zeichnet bis zur Behebung keine Werte auf. Sag deinem Messstellenbetreiber Bescheid; die Meldungsnummer in `info.lastProblem` hilft ihm.
 - **TRuDI kann sich nicht anmelden:** Der Adapter liest gerade. Nach ein paar Sekunden erneut versuchen.
 - **Anmeldung klappt, aber keine Werte:** Manche Gateways für Octopus Energy (eingebaut von Energy Metering Germany) muss der Messstellenbetreiber erst umstellen, bevor die HAN-Schnittstelle Werte zeigt.
 
