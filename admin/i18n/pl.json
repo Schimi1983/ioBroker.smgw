@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Potrzebne tylko, gdy dziennik zgłasza inny certyfikat, np. po wymianie bramy przez operatora",
     "help_gatewayType": "Widnieje na przodzie bramy",
     "help_host": "Adres IP gniazda HAN z pisma operatora pomiarowego (bramy PPC często używają 192.168.1.200)",
-    "help_interval": "Brama zapisuje nową wartość co 15 minut. Pominięte kwadranse są pobierane później z ich własnym czasem, więc rzadsze odczyty niczego nie tracą. Każdy odczyt to logowanie, które brama zapisuje w swoim dzienniku; co 30 minut (domyślnie) dziennik pozostaje mały.",
+    "help_interval": "Brama zapisuje nową wartość co 15 minut. Pominięte kwadranse są pobierane później z ich własnym czasem, więc rzadsze odczyty niczego nie tracą. Każdy odczyt to logowanie, które brama zapisuje w swoim dzienniku; raz na godzinę (domyślnie) dziennik pozostaje mały, a wartości mają najwyżej około godziny.",
     "help_password": "Przechowywane w postaci zaszyfrowanej. Kilka błędnych haseł blokuje na pewien czas dostęp HAN, dlatego adapter zatrzymuje się po odrzuconym logowaniu.",
     "help_username": "Z pisma operatora pomiarów (te same dane co do TRuDI)",
     "label_gatewayType": "Producent bramy",

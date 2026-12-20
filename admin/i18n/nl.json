@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Alleen nodig als het log een ander certificaat meldt, bijv. nadat het meetbedrijf de gateway heeft vervangen",
     "help_gatewayType": "Staat op de voorkant van de gateway",
     "help_host": "IP-adres van de HAN-aansluiting, uit de brief van je meetbedrijf (PPC-gateways gebruiken vaak 192.168.1.200)",
-    "help_interval": "De gateway slaat elke 15 minuten een nieuwe waarde op. Gemiste kwartieren worden later met hun eigen tijd opgehaald, dus minder vaak lezen verliest niets. Elke uitlezing is een aanmelding die de gateway in zijn logboek schrijft; elke 30 minuten (standaard) houdt dat logboek klein.",
+    "help_interval": "De gateway slaat elke 15 minuten een nieuwe waarde op. Gemiste kwartieren worden later met hun eigen tijd opgehaald, dus minder vaak lezen verliest niets. Elke uitlezing is een aanmelding die de gateway in zijn logboek schrijft; eens per uur (standaard) houdt dat logboek klein; de waarden zijn dan hooguit ongeveer een uur oud.",
     "help_password": "Wordt versleuteld opgeslagen. Meerdere foute wachtwoorden blokkeren de HAN-toegang een tijdje, daarom stopt de adapter na een geweigerde aanmelding.",
     "help_username": "Uit de brief van uw meetbedrijf (dezelfde gegevens als voor TRuDI)",
     "label_gatewayType": "Fabrikant van de gateway",

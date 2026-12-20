@@ -97,7 +97,7 @@ function meterKey(meterId: string): string {
 class Smgw extends utils.Adapter {
     private pollTimer: ioBroker.Timeout | undefined;
     private stageTimer: ioBroker.Timeout | undefined;
-    private intervalMin = 30;
+    private intervalMin = 60;
     private busy = false;
     /** HAN session of a running poll */
     private session: SmgwSession | null = null;
@@ -125,7 +125,7 @@ class Smgw extends utils.Adapter {
     private async onReady(): Promise<void> {
         await this.setState('info.connection', false, true);
         const cfg = this.config;
-        this.intervalMin = ALLOWED_INTERVALS.includes(Number(cfg.interval)) ? Number(cfg.interval) : 30;
+        this.intervalMin = ALLOWED_INTERVALS.includes(Number(cfg.interval)) ? Number(cfg.interval) : 60;
         try {
             const sys = await this.getForeignObjectAsync('system.config');
             this.stageWord = sys?.common?.language === 'de' ? 'Stufe' : 'stage';

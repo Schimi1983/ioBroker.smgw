@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Solo es necesario si el registro indica otro certificado, p. ej. después de que el operador cambiara la pasarela",
     "help_gatewayType": "Figura en el frontal de la pasarela",
     "help_host": "Dirección IP de la toma HAN, en la carta de tu operador de medición (las pasarelas PPC usan a menudo 192.168.1.200)",
-    "help_interval": "La pasarela guarda un nuevo valor cada 15 minutos. Los cuartos de hora perdidos se recuperan más tarde con su propia hora, así que leer con menos frecuencia no pierde nada. Cada lectura es un inicio de sesión que la pasarela anota en su registro; cada 30 minutos (predeterminado) el registro se mantiene pequeño.",
+    "help_interval": "La pasarela guarda un nuevo valor cada 15 minutos. Los cuartos de hora perdidos se recuperan más tarde con su propia hora, así que leer con menos frecuencia no pierde nada. Cada lectura es un inicio de sesión que la pasarela anota en su registro; una vez por hora (predeterminado) el registro se mantiene pequeño y los valores tienen como máximo una hora aproximadamente.",
     "help_password": "Se guarda cifrada. Varias contraseñas erróneas bloquean el acceso HAN durante un tiempo, por eso el adaptador se detiene tras un inicio de sesión rechazado.",
     "help_username": "De la carta de su operador de medida (los mismos datos que para TRuDI)",
     "label_gatewayType": "Fabricante de la pasarela",

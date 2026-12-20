@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Só é necessário se o log indicar um certificado diferente, p. ex. depois de o operador trocar o gateway",
     "help_gatewayType": "Indicado na frente do gateway",
     "help_host": "Endereço IP da tomada HAN, na carta do operador de medição (gateways PPC usam frequentemente 192.168.1.200)",
-    "help_interval": "O gateway guarda um novo valor a cada 15 minutos. Os quartos de hora perdidos são obtidos mais tarde com a sua própria hora, por isso ler com menos frequência não perde nada. Cada leitura é um login que o gateway regista no seu log; a cada 30 minutos (padrão) o log fica pequeno.",
+    "help_interval": "O gateway guarda um novo valor a cada 15 minutos. Os quartos de hora perdidos são obtidos mais tarde com a sua própria hora, por isso ler com menos frequência não perde nada. Cada leitura é um login que o gateway regista no seu log; uma vez por hora (padrão) o log fica pequeno e os valores têm no máximo cerca de uma hora.",
     "help_password": "Guardada encriptada. Várias palavras-passe erradas bloqueiam o acesso HAN durante algum tempo, por isso o adaptador para após um início de sessão recusado.",
     "help_username": "Da carta do operador de medição (os mesmos dados do TRuDI)",
     "label_gatewayType": "Fabricante do gateway",

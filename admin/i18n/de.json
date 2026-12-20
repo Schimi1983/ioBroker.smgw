@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Nur nötig, wenn das Log ein anderes Zertifikat meldet, z. B. nachdem der Messstellenbetreiber das Gateway getauscht hat",
     "help_gatewayType": "Steht vorn auf dem Gateway",
     "help_host": "IP-Adresse der HAN-Buchse, steht im Schreiben deines Messstellenbetreibers (bei PPC oft 192.168.1.200)",
-    "help_interval": "Das Gateway speichert alle 15 Minuten einen neuen Wert. Verpasste Viertelstunden werden später mit ihrer eigenen Uhrzeit nachgeholt, seltener auslesen verliert also nichts. Jeder Abruf ist eine Anmeldung, die das Gateway in sein Logbuch schreibt; alle 30 Minuten (Standard) hält das Logbuch klein.",
+    "help_interval": "Das Gateway speichert alle 15 Minuten einen neuen Wert. Verpasste Viertelstunden werden später mit ihrer eigenen Uhrzeit nachgeholt, seltener auslesen verliert also nichts. Jeder Abruf ist eine Anmeldung, die das Gateway in sein Logbuch schreibt; einmal pro Stunde (Standard) hält das Logbuch klein, die Werte sind dann höchstens etwa eine Stunde alt.",
     "help_password": "Wird verschlüsselt gespeichert. Mehrere falsche Passwörter sperren den HAN-Zugang eine Zeit lang, daher hört der Adapter nach einer abgelehnten Anmeldung auf.",
     "help_username": "Aus dem Schreiben deines Messstellenbetreibers (dieselben Daten wie für TRuDI)",
     "label_gatewayType": "Hersteller des Gateways",

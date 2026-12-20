@@ -116,7 +116,7 @@
     "host": "",
     "username": "",
     "password": "",
-    "interval": 30
+    "interval": 60
   },
   "objects": [],
   "instanceObjects": [

@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Serve solo se il registro segnala un certificato diverso, ad es. dopo che il gestore ha sostituito il gateway",
     "help_gatewayType": "Indicato sul frontale del gateway",
     "help_host": "Indirizzo IP della presa HAN, indicato nella lettera del gestore della misura (i gateway PPC usano spesso 192.168.1.200)",
-    "help_interval": "Il gateway salva un nuovo valore ogni 15 minuti. I quarti d'ora persi vengono recuperati più tardi con il loro orario, quindi leggere meno spesso non fa perdere nulla. Ogni lettura è un accesso che il gateway scrive nel suo registro; ogni 30 minuti (predefinito) il registro resta piccolo.",
+    "help_interval": "Il gateway salva un nuovo valore ogni 15 minuti. I quarti d'ora persi vengono recuperati più tardi con il loro orario, quindi leggere meno spesso non fa perdere nulla. Ogni lettura è un accesso che il gateway scrive nel suo registro; una volta all'ora (predefinito) il registro resta piccolo e i valori hanno al massimo circa un'ora.",
     "help_password": "Memorizzata cifrata. Più password errate bloccano l’accesso HAN per un po’, quindi l’adattatore si ferma dopo un accesso rifiutato.",
     "help_username": "Dalla lettera dell’operatore di misura (gli stessi dati di TRuDI)",
     "label_gatewayType": "Produttore del gateway",

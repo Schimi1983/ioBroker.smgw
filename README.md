@@ -52,7 +52,7 @@ Some meter operators allow the HAN access only with their TRuDI software or do n
 | Manufacturer | Manufacturer of the gateway (printed on the front) |
 | Address of the gateway | IP address or host name, e.g. `192.168.1.200` |
 | HAN user name / password | From your meter operator. The password is stored encrypted. |
-| Read the gateway | Every 15 minutes, every 30 minutes (default) or every hour. Every reading is a login that the gateway writes into its log, so reading less often keeps that log small. |
+| Read the gateway | Every 15 minutes, every 30 minutes or every hour (default). Every reading is a login that the gateway writes into its log, so reading less often keeps that log small; with one reading per hour the values are at most about an hour old. The history stays complete in every case. |
 
 **Important:** several wrong passwords lock the HAN access of the gateway for a while. After a rejected login the adapter therefore stops reading and reports this in the log. Correct the access data and save; the adapter then starts again.
 
@@ -105,7 +105,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 -->
 ### **WORK IN PROGRESS**
 
-- (Schimi1983) Default interval for new instances is now 30 minutes (fewer logins in the gateway log)
+- (Schimi1983) Default interval for new instances is now one hour (fewer logins in the gateway log, history stays complete)
 - (Schimi1983) The certificate of the gateway is stored at the first login; a different certificate stops reading until it is accepted in the settings
 - (Schimi1983) The adapter tells in the log if a new firmware offers the BSI HAN interface
 - (Schimi1983) Address hints in the guide and settings corrected

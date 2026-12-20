@@ -45,7 +45,7 @@ Manche Messstellenbetreiber erlauben den HAN-Zugang nur mit ihrer Software TRuDI
 | Hersteller des Gateways | Steht vorn auf dem Gateway |
 | Adresse des Gateways | IP-Adresse oder Hostname, z. B. `192.168.1.200` |
 | HAN-Benutzername / HAN-Passwort | Vom Messstellenbetreiber. Das Passwort wird verschlüsselt gespeichert. |
-| Gateway auslesen | Alle 15 Minuten, alle 30 Minuten (Standard) oder jede Stunde. Jeder Abruf ist eine Anmeldung, die das Gateway in sein Logbuch schreibt; seltener abrufen hält das Logbuch klein. |
+| Gateway auslesen | Alle 15 Minuten, alle 30 Minuten oder jede Stunde (Standard). Jeder Abruf ist eine Anmeldung, die das Gateway in sein Logbuch schreibt; seltener abrufen hält das Logbuch klein. Bei stündlichem Abruf sind die Werte höchstens etwa eine Stunde alt, der Verlauf bleibt in jedem Fall lückenlos. |
 
 **Wichtig:** Mehrere falsche Passwörter sperren den HAN-Zugang des Gateways eine Zeit lang. Nach einer abgelehnten Anmeldung hört der Adapter deshalb auf und meldet das im Log. Zugangsdaten korrigieren und speichern, dann startet er neu.
 

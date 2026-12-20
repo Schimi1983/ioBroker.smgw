@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Nécessaire seulement si le journal signale un autre certificat, p. ex. après le remplacement de la passerelle par l'opérateur",
     "help_gatewayType": "Indiqué sur la face avant de la passerelle",
     "help_host": "Adresse IP de la prise HAN, indiquée dans le courrier de votre opérateur de comptage (souvent 192.168.1.200 pour PPC)",
-    "help_interval": "La passerelle enregistre une nouvelle valeur toutes les 15 minutes. Les quarts d'heure manqués sont récupérés plus tard avec leur propre heure, lire moins souvent ne fait donc rien perdre. Chaque lecture est une connexion que la passerelle inscrit dans son journal ; toutes les 30 minutes (par défaut) le journal reste petit.",
+    "help_interval": "La passerelle enregistre une nouvelle valeur toutes les 15 minutes. Les quarts d'heure manqués sont récupérés plus tard avec leur propre heure, lire moins souvent ne fait donc rien perdre. Chaque lecture est une connexion que la passerelle inscrit dans son journal ; une fois par heure (par défaut) le journal reste petit et les valeurs ont au plus environ une heure.",
     "help_password": "Enregistré chiffré. Plusieurs mots de passe erronés bloquent l’accès HAN pendant un moment ; l’adaptateur s’arrête donc après une connexion refusée.",
     "help_username": "Dans le courrier de votre opérateur de comptage (les mêmes que pour TRuDI)",
     "label_gatewayType": "Fabricant de la passerelle",

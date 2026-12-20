@@ -6,7 +6,7 @@
     "help_acceptCertificate": "Only needed if the log reports a different certificate, e.g. after the meter operator replaced the gateway",
     "help_gatewayType": "Printed on the front of the gateway",
     "help_host": "IP address of the HAN socket, from your meter operator's letter (PPC gateways often use 192.168.1.200)",
-    "help_interval": "The gateway stores a new value every 15 minutes. Missed quarter hours are fetched later with their own time, so reading less often loses nothing. Every reading is a login that the gateway writes into its log; every 30 minutes (default) keeps that log small.",
+    "help_interval": "The gateway stores a new value every 15 minutes. Missed quarter hours are fetched later with their own time, so reading less often loses nothing. Every reading is a login that the gateway writes into its log; once an hour (default) keeps that log small and the values are at most about an hour old.",
     "help_password": "Stored encrypted. Several wrong passwords lock the HAN access for a while, so the adapter stops after a rejected login.",
     "help_username": "From the letter of your meter operator (the same as for TRuDI)",
     "label_gatewayType": "Manufacturer of the gateway",
