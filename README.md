@@ -90,6 +90,7 @@ Which values exist depends on what your meter operator set up in the gateway. Ma
 - **"The gateway reports that it stopped measuring":** the gateway itself found a problem (e.g. full memory, invalid time). It does not record values until it is fixed. Tell your meter operator; the message number in `info.lastProblem` helps them.
 - **TRuDI cannot log in:** the adapter is reading just now. Try again after a few seconds.
 - **No values although the login works:** some gateways for Octopus Energy (installed by Energy Metering Germany) need to be reconfigured by the meter operator before the HAN interface shows values.
+- **Grid consumption (1.8.0) is missing, only feed-in or nothing is shown:** the meter operator decides which values the gateway shows to you. Ask them to release the consumption value for your HAN access; the adapter can only read what the gateway offers.
 
 ## Support
 
@@ -109,6 +110,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 ### **WORK IN PROGRESS**
 
 - (Schimi1983) After a lock of the HAN access the adapter tries again at the next regular reading once the lock has ended, instead of waiting 30 minutes (30 minutes remain if the gateway names no time)
+- (Schimi1983) Troubleshooting: hints for HAN locks, browser login and missing consumption values
 
 ### 0.2.0 (2026-12-20)
 

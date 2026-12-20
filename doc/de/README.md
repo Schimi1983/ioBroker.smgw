@@ -83,6 +83,7 @@ Welche Werte es gibt, hängt davon ab, was dein Messstellenbetreiber im Gateway 
 - **„The gateway reports that it stopped measuring“:** Das Gateway hat selbst ein Problem festgestellt (z. B. Speicher voll, Uhrzeit ungültig) und zeichnet bis zur Behebung keine Werte auf. Sag deinem Messstellenbetreiber Bescheid; die Meldungsnummer in `info.lastProblem` hilft ihm.
 - **TRuDI kann sich nicht anmelden:** Der Adapter liest gerade. Nach ein paar Sekunden erneut versuchen.
 - **Anmeldung klappt, aber keine Werte:** Manche Gateways für Octopus Energy (eingebaut von Energy Metering Germany) muss der Messstellenbetreiber erst umstellen, bevor die HAN-Schnittstelle Werte zeigt.
+- **Bezug (1.8.0) fehlt, nur Einspeisung oder gar nichts zu sehen:** Welche Werte das Gateway dir zeigt, legt der Messstellenbetreiber fest. Bitte ihn, den Bezugswert für deinen HAN-Zugang freizugeben; der Adapter kann nur lesen, was das Gateway anbietet.
 
 ## Unterstützung
 
