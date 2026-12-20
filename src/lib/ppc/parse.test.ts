@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
     fieldsForAction,
     isLocked,
+    lockRemainingMs,
     parseFooter,
     parseMeters,
     parseMeterValues,
@@ -91,5 +92,16 @@ describe('PPC pages', () => {
         });
         expect(last.registers[3]).to.equal(367.1859);
         expect(parseTarification(page('tarificationEmpty.html'))).to.deep.equal([]);
+    });
+
+    it('reads the remaining time of a HAN lock', () => {
+        expect(
+            lockRemainingMs(
+                'Zu viele fehlgeschlagene Anmeldeversuche.Das Portal ist für 3 Minuten und 29 Sekunden gesperrt.',
+            ),
+        ).to.equal(209_000);
+        expect(lockRemainingMs('Das Portal ist für 45 Sekunden gesperrt.')).to.equal(45_000);
+        expect(lockRemainingMs('Das Portal ist für 1 Minute gesperrt.')).to.equal(60_000);
+        expect(lockRemainingMs('HAN-Interface für kurze Zeit gesperrt')).to.equal(null);
     });
 });

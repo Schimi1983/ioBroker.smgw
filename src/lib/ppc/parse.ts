@@ -460,6 +460,20 @@ export function isLocked(html: string): boolean {
     return /gesperrt/i.test(pageMessage(html));
 }
 
+/**
+ * Remaining time of a lock of the HAN login, from a text such as
+ * "Das Portal ist für 3 Minuten und 29 Sekunden gesperrt."; null if the text names no time.
+ *
+ * @param text message of the gateway
+ */
+export function lockRemainingMs(text: string): number | null {
+    const m = /f(?:ü|&uuml;|u)r\s+(?:(\d+)\s+Minuten?)?(?:\s*und\s*)?(?:(\d+)\s+Sekunden?)?\s+gesperrt/i.exec(text);
+    if (!m || (m[1] === undefined && m[2] === undefined)) {
+        return null;
+    }
+    return (Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0)) * 1000;
+}
+
 /** One entry of the consumer log of the gateway. */
 export interface LogEntry {
     /** German time text of the gateway, e.g. "2026-12-16 17:00:44" */

@@ -1,7 +1,7 @@
 import { request as httpsRequest, Agent } from 'node:https';
 import type { TLSSocket } from 'node:tls';
 import { type DigestChallenge, digestHeader, parseChallenge } from '../digest';
-import { isLocked, pageMessage, parseToken } from './parse';
+import { isLocked, lockRemainingMs, pageMessage, parseToken } from './parse';
 
 /** Path of the HAN customer interface on PPC gateways. */
 export const HAN_PATH = '/cgi-bin/hanservice.cgi';
@@ -14,10 +14,13 @@ export class GatewayError extends Error {
     /**
      * @param kind category of the error
      * @param message description for the log
+     * @param retryAfterMs for a lock: time until the gateway accepts logins again
      */
     constructor(
         public readonly kind: ErrorKind,
         message: string,
+        /** For a lock: time until the gateway accepts logins again, if it says so */
+        public readonly retryAfterMs: number | null = null,
     ) {
         super(message);
         this.name = 'GatewayError';
@@ -88,7 +91,8 @@ export class SmgwSession {
         this.token = parseToken(answer.body);
         if (!this.token) {
             if (isLocked(answer.body)) {
-                throw new GatewayError('locked', `HAN access is locked for a while: ${pageMessage(answer.body)}`);
+                const text = pageMessage(answer.body);
+                throw new GatewayError('locked', `HAN access is locked for a while: ${text}`, lockRemainingMs(text));
             }
             throw new GatewayError('protocol', `No session key on the start page: ${pageMessage(answer.body)}`);
         }

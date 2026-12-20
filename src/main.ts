@@ -29,7 +29,7 @@ import { formatGatewayTime, localParts, parseGatewayTime, startOfDay, startOfMon
 const REQUEST_TIMEOUT_MS = 30_000;
 /** The gateway stores readings at hh:00:01, hh:15:01, ...; asking two minutes later leaves it time to finish. */
 const POLL_OFFSET_MS = 2 * 60_000;
-/** Pause after the gateway reported that the HAN login is locked. */
+/** Pause after the gateway reported that the HAN login is locked without naming the remaining time. */
 const LOCKED_PAUSE_MS = 30 * 60_000;
 const ALLOWED_INTERVALS = [15, 30, 60];
 /** How often the consumer log of the gateway is looked through. */
@@ -217,8 +217,9 @@ class Smgw extends utils.Adapter {
      * Plans the next poll: a few minutes after the next full interval (aligned to the quarter hours).
      *
      * @param minDelayMs earliest start, e.g. after a lock of the HAN login
+     * @returns time of the next poll
      */
-    private scheduleNext(minDelayMs = 0): void {
+    private scheduleNext(minDelayMs = 0): Date {
         const period = this.intervalMin * 60_000;
         const now = Date.now();
         let next = Math.floor((now - POLL_OFFSET_MS) / period) * period + period + POLL_OFFSET_MS;
@@ -229,6 +230,7 @@ class Smgw extends utils.Adapter {
             () => void this.poll().catch(e => this.log.error(`Polling failed: ${String(e)}`)),
             next - now,
         );
+        return new Date(next);
     }
 
     /** One complete read of the gateway in a single HAN session. */
@@ -247,6 +249,7 @@ class Smgw extends utils.Adapter {
         this.session = session;
         let pause = 0;
         let stop = false;
+        let lockedMessage = '';
         try {
             const now = new Date();
             const start = await session.login();
@@ -295,8 +298,9 @@ class Smgw extends utils.Adapter {
                 );
                 stop = true;
             } else if (e.kind === 'locked') {
-                this.log.warn(`${e.message} - next try in 30 minutes`);
-                pause = LOCKED_PAUSE_MS;
+                // The PPC lock lasts about five minutes and the page names the rest; wait a minute longer.
+                pause = e.retryAfterMs !== null ? e.retryAfterMs + 60_000 : LOCKED_PAUSE_MS;
+                lockedMessage = e.message;
             } else if (this.failures === 1 || this.failures % 8 === 0) {
                 this.log.warn(`Reading the gateway failed: ${e.message}`);
             } else {
@@ -311,7 +315,12 @@ class Smgw extends utils.Adapter {
             return;
         }
         if (!stop) {
-            this.scheduleNext(pause);
+            const next = this.scheduleNext(pause);
+            if (lockedMessage) {
+                const p = localParts(next);
+                const hhmm = `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+                this.log.warn(`${lockedMessage} - next try at ${hhmm}`);
+            }
         }
     }
 
