@@ -107,7 +107,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.1 (2026-12-20)
 
 - (Schimi1983) After a lock of the HAN access the adapter tries again at the next regular reading once the lock has ended, instead of waiting 30 minutes (30 minutes remain if the gateway names no time)
 - (Schimi1983) Troubleshooting: hints for HAN locks, browser login and missing consumption values

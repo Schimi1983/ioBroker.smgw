@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smgw",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "news": {
+      "0.2.1": {
+        "en": "After a lock of the HAN access the adapter tries again at the next regular reading once the lock has ended, instead of waiting 30 minutes (30 minutes remain if the gateway names no time)\nTroubleshooting: hints for HAN locks, browser login and missing consumption values",
+        "de": "Nach einer HAN-Sperre versucht es der Adapter erneut beim nächsten Lesevorgang, statt 30 Minuten zu warten (30 Minuten bleiben, falls das Gateway keine Zeit nennt)\nLösung: Tipps für HAN-Sperren, Browserlogin und fehlende Verbrauchswerte",
+        "ru": "После блокировки доступа к сети HAN адаптер снова пытается выполнить следующее обычное чтение после окончания блокировки, вместо того чтобы ждать 30 минут (если шлюз не назовет время, остается 30 минут)\nУстранение неполадок: подсказки по блокировкам HAN, входу в браузер и отсутствующим значениям потребления",
+        "pt": "Após bloquear o acesso à HAN, o adaptador tenta novamente na próxima leitura normal, em vez de esperar 30 minutos (faltam 30 minutos se o gateway não der tempo)\nSolução de problemas: dicas para bloqueios HAN, login e valores de consumo faltantes",
+        "nl": "Nadat de HAN-toegang is vergrendeld, probeert de adapter het opnieuw bij de volgende normale meting zodra de vergrendeling is beëindigd, in plaats van 30 minuten te wachten (er resteren nog 30 minuten als de gateway geen tijd aangeeft)\nProblemen oplossen: tips voor HAN-vergrendelingen, inloggen in de browser en ontbrekende verbruikswaarden",
+        "fr": "Une fois l'accès HAN bloqué, l'adaptateur réessaie à la prochaine lecture normale une fois le verrouillage terminé, au lieu d'attendre 30 minutes (il reste 30 minutes si la passerelle n'indique pas l'heure)\nDépannage : conseils concernant le verrouillage HAN, la connexion au navigateur et les valeurs de consommation",
+        "it": "Dopo aver bloccato l'accesso HAN, l'adattatore riprova alla lettura normale successiva, anziché attendere 30 minuti (restano 30 minuti se il gateway non indica l'ora)\nRisoluzione problemi: consigli per blocchi HAN, login al browser e consumi mancanti",
+        "es": "Tras bloquear el acceso HAN, el adaptador vuelve a intentarlo en la siguiente lectura normal, en lugar de esperar 30 minutos (quedan 30 minutos si la puerta de enlace no dice hora)\nSolución de problemas: consejos sobre bloqueos HAN, inicio de sesión y valores de consumo faltantes",
+        "pl": "Po zablokowaniu dostępu HAN adapter próbuje ponownie przy następnym normalnym odczycie po zakończeniu blokady, zamiast czekać 30 minut (pozostaje 30 minut, jeśli bramka nie podaje czasu)\nRozwiązywanie problemów: wskazówki dotyczące blokad HAN, logowania do przeglądarki i brakujących wartości zużycia",
+        "uk": "Після блокування доступу HAN адаптер намагається знову при наступному регулярному читанні після завершення блокування, замість того, щоб чекати 30 хвилин (залишається 30 хвилин, якщо шлюз не називає часу)\nУсунення несправностей: підказки щодо блокування HAN, входу в браузер і відсутніх значень споживання",
+        "zh-cn": "锁定 HAN 访问后，适配器将在锁定结束后再次尝试下一次常规读取，而不是等待 30 分钟（如果网关名称没有时间，则还剩 30 分钟）\n疑难解答：有关 HAN 锁、浏览器登录和缺失消耗值的提示"
+      },
       "0.2.0": {
         "en": "Once a day the adapter looks through the gateway log and reports warnings and errors (e.g. stopped measuring, full memory, self test with errors) in the log and in `info.measuring` / `info.lastProblem`",
         "de": "Einmal am Tag durchsucht der Adapter das Gateway-Log und meldet Warnungen und Fehler (z. B. gestoppte Messung, voller Speicher, Selbsttest mit Fehlern) und in `info.measuring`/`info.LastProblem`",
