@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smgw",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "news": {
+      "0.2.0": {
+        "en": "Once a day the adapter looks through the gateway log and reports warnings and errors (e.g. stopped measuring, full memory, self test with errors) in the log and in `info.measuring` / `info.lastProblem`",
+        "de": "Einmal am Tag durchsucht der Adapter das Gateway-Log und meldet Warnungen und Fehler (z. B. gestoppte Messung, voller Speicher, Selbsttest mit Fehlern) und in `info.measuring`/`info.LastProblem`",
+        "ru": "Один раз в день адаптер просматривает журнал шлюза и сообщает предупреждения и ошибки (например, остановленные измерения, полная память, самотестирование с ошибками) в журнале и в файле `info.measuring`/`Info.lastProblem`",
+        "pt": "Uma vez por dia, o adaptador examina o log do gateway e relata avisos e erros (p. ex., parada de medir, memória cheia, autoteste) no log e em `info.lastProblem`",
+        "nl": "Eén keer per dag doorzoekt de adapter het logboek van de gateway en meldt waarschuwingen en fouten (bijv. gestopt met meten, vol geheugen, zelftest met fouten) in het logboek en in `info.measuring`/`Info.lastProblem`",
+        "fr": "Une fois par jour, l'adaptateur consulte le journal de la passerelle et signale des alertes et des erreurs (arrêt de mesure, mémoire pleine, autotest avec erreurs, par exemple) dans le journal et dans `info.measurement`",
+        "it": "Una volta al giorno l'adattatore esamina il log del gateway e riporta avvisi ed errori (ad es. interruzione della misurazione, memoria piena, autotest) e in `info.measuring`/`info.lastProblem`",
+        "es": "Una vez al día, el adaptador revisa el registro de la puerta de enlace e informa de advertencias y errores (p. ej., parada de medición, memoria llena, autocomprobación con errores) en el registro y en `info.LastProblem`",
+        "pl": "Raz dziennie adapter przegląda dziennik bramki i zgłasza ostrzeżenia i błędy (np. zatrzymanie pomiaru, pełna pamięć, autotest z błędami) w dzienniku oraz w `info.mesuring`/`info.lastproblem`",
+        "uk": "Раз на день адаптер переглядає журнал шлюзу та повідомляє про попередження та помилки (наприклад, зупинено вимірювання, повна пам'ять, самотестування з помилками) у журналі та в `info.măsuring`/`Info.lastProblem`",
+        "zh-cn": "适配器每天查看一次网关日志，并在日志和 `info.measuring`/ `info.lastProblem`中报告警告和错误（例如停止测量、内存已满、自检有错误）"
+      },
       "0.1.0": {
         "en": "Default interval for new instances is now one hour (fewer logins in the gateway log, history stays complete)\nThe certificate of the gateway is stored at the first login; a different certificate stops reading until it is accepted in the settings\nThe adapter tells in the log if a new firmware offers the BSI HAN interface\nAddress hints in the guide and settings corrected\nErrors in timed tasks are logged instead of crashing the adapter\nUnsupported gateway type in the settings is reported",
         "de": "Standardintervall für neue Instanzen ist jetzt eine Stunde (weniger Gateway-Log, Verlauf bleibt voll)\nDas Gateway-Zertifikat wird beim ersten Login gespeichert; ein anderes liest erst, wenn es in den Einstellungen akzeptiert wird\nDer Adapter gibt im Log an, ob eine neue Firmware BSI HAN bietet\nAdresshinweise im Guide und Einstellungen korrigiert\nFehler bei Tasks werden geloggt, statt den Adapter abzustürzen\nGateway-Typ in den Einstellungen wird gemeldet",
