@@ -103,7 +103,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.1.0 (2026-12-20)
 
 - (Schimi1983) Default interval for new instances is now one hour (fewer logins in the gateway log, history stays complete)
 - (Schimi1983) The certificate of the gateway is stored at the first login; a different certificate stops reading until it is accepted in the settings
