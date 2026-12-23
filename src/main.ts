@@ -5,7 +5,14 @@
 import * as utils from '@iobroker/adapter-core';
 import { GatewayError, SmgwSession } from './lib/ppc/client';
 import { reviewLog } from './lib/gatewaylog';
-import { averagePowers, BOUNDARY_WINDOW_MS, boundaryReading, consumption, type Reading } from './lib/energy';
+import {
+    averagePowers,
+    BOUNDARY_WINDOW_MS,
+    boundaryReading,
+    consumption,
+    type Reading,
+    readingRanges,
+} from './lib/energy';
 import {
     fieldsForAction,
     type Meter,
@@ -112,6 +119,10 @@ class Smgw extends utils.Adapter {
     private failures = 0;
     private stageWord = 'stage';
     private readonly series = new Map<string, Series>();
+    /** Last readings written before the adapter started, by meter and kind, until the first new reading arrives */
+    private readonly restored = new Map<string, Map<string, Reading>>();
+    /** Whether tariff states left over from an earlier run were checked */
+    private oldTariffsChecked = false;
     /** Time-variable tariffs by profile name */
     private readonly tariffs = new Map<string, TariffCache>();
     private readonly created = new Set<string>();
@@ -201,16 +212,10 @@ class Smgw extends utils.Adapter {
             // stopping anyway
         }
         // The gateway allows one session at a time: log out a running poll so that TRuDI works right away.
-        const session = this.session;
-        if (!session) {
-            callback();
-            return;
-        }
         // Best effort: if the gateway does not answer in time, js-controller ends the adapter anyway.
-        void session
-            .logout()
-            .catch(() => undefined)
-            .finally(callback);
+        void Promise.allSettled([this.setState('info.connection', false, true), this.session?.logout()]).finally(
+            callback,
+        );
     }
 
     /**
@@ -519,15 +524,17 @@ class Smgw extends utils.Adapter {
         const mKey = meterKey(meter.meterId);
         const known = [...this.series.entries()].filter(([k]) => k.startsWith(`${mKey}|`)).map(([, s]) => s);
 
-        // Ask from the last known reading on; at the start (or when today's opening reading is missing) from the
-        // last reading of yesterday, so that the first quarter hour of today gets its average power too.
-        const lastTimes = known.map(s => s.last?.time.getTime() ?? 0);
-        const haveToday = known.length > 0 && known.every(s => s.starts.has(dayKey(today)));
-        let from = new Date(today.getTime() - BOUNDARY_WINDOW_MS);
-        if (haveToday && lastTimes.length > 0 && Math.min(...lastTimes) > today.getTime()) {
-            from = new Date(Math.min(...lastTimes) + 1000);
+        // Continue after the last known reading, after a restart after the last one written before it.
+        const restored = await this.restoreLast(mKey, now);
+        const lastTimes = [...known.map(s => s.last), ...restored.values()]
+            .filter(r => r !== undefined)
+            .map(r => r.time.getTime());
+        const fresh = new Map<string, Reading[]>();
+        for (const range of readingRanges(lastTimes, today, now)) {
+            for (const [obis, readings] of await this.fetchValues(session, meter, range.from, range.to)) {
+                fresh.set(obis, [...(fresh.get(obis) ?? []), ...readings]);
+            }
         }
-        const fresh = await this.fetchValues(session, meter, from, now);
 
         for (const [obis, readings] of fresh) {
             const s = this.getSeries(mKey, obis);
@@ -539,8 +546,8 @@ class Smgw extends utils.Adapter {
             }
         }
 
-        // Opening readings of yesterday and of the month that are not known yet: one small query each.
-        for (const day of [yesterday, month]) {
+        // Opening readings that are not known yet (e.g. after a restart): one small query each.
+        for (const day of [today, yesterday, month]) {
             const series = [...fresh.keys()].map(obis => this.getSeries(mKey, obis));
             if (series.length === 0 || series.every(s => s.starts.has(dayKey(day)))) {
                 continue;
@@ -567,6 +574,8 @@ class Smgw extends utils.Adapter {
                 continue;
             }
             const s = this.getSeries(mKey, obis);
+            s.last ??= restored.get(kind.key);
+            restored.delete(kind.key);
             const newer = readings.filter(r => !s.last || r.time.getTime() > s.last.time.getTime());
             await this.writeSeries(mKey, meter.meterId, kind, s, newer);
             for (const k of s.starts.keys()) {
@@ -600,6 +609,28 @@ class Smgw extends utils.Adapter {
                 ts,
             );
         }
+    }
+
+    /**
+     * Last readings of a meter written before the adapter started, by kind. They let the adapter fetch what it
+     * missed while it was stopped, and keep it from writing readings twice.
+     *
+     * @param mKey object id part of the meter
+     * @param now moment of this poll
+     */
+    private async restoreLast(mKey: string, now: Date): Promise<Map<string, Reading>> {
+        let result = this.restored.get(mKey);
+        if (!result) {
+            result = new Map();
+            for (const kind of ['import', 'export', 'gas']) {
+                const state = await this.getStateAsync(`${mKey}.${kind}.total`);
+                if (typeof state?.val === 'number' && state.ts <= now.getTime()) {
+                    result.set(kind, { time: new Date(state.ts), value: state.val });
+                }
+            }
+            this.restored.set(mKey, result);
+        }
+        return result;
     }
 
     /**
@@ -671,23 +702,37 @@ class Smgw extends utils.Adapter {
         const refs = parseTariffProfiles(await session.post({ action: 'tariffform' })).filter(p =>
             /TAF0?2(?!\d)/i.test(p.name),
         );
-        for (const [name, t] of this.tariffs) {
+        for (const name of this.tariffs.keys()) {
             if (!refs.some(r => r.name === name)) {
                 // The meter operator removed the time-variable tariff: stop showing a stage that no longer applies.
                 this.log.info(`The time-variable tariff ${name} is no longer set up in the gateway`);
                 this.tariffs.delete(name);
-                await this.writeState(`${t.base}.current`, null, {
-                    name: NAMES.currentStage,
-                    type: 'number',
-                    role: 'value',
-                });
-                await this.writeState(`${t.base}.schedule`, '', { name: NAMES.schedule, type: 'string', role: 'text' });
+                this.oldTariffsChecked = false;
             }
         }
         for (const ref of refs) {
             await this.readTariff(session, ref, now, meterIds);
         }
+        if (!this.oldTariffsChecked) {
+            await this.clearOldTariffs();
+            this.oldTariffsChecked = true;
+        }
         await this.updateStages();
+    }
+
+    /** Empties the states of tariffs that are no longer set up, also if they were removed while the adapter was off. */
+    private async clearOldTariffs(): Promise<void> {
+        const active = [...this.tariffs.values()].map(t => `${this.namespace}.${t.base}.`);
+        const states = await this.getStatesAsync('*.tariff.*');
+        for (const [id, state] of Object.entries(states)) {
+            if (active.some(base => id.startsWith(base))) {
+                continue;
+            }
+            const empty = id.endsWith('.schedule') ? '' : null;
+            if (state && state.val !== empty) {
+                await this.setState(id.slice(this.namespace.length + 1), { val: empty, ack: true });
+            }
+        }
     }
 
     /**
@@ -846,7 +891,8 @@ class Smgw extends utils.Adapter {
     }
 
     /**
-     * Creates an object once per adapter run (names may change with an update, so it is extended, not skipped).
+     * Creates an object once per adapter run (it is extended, not skipped, so that updates of the adapter reach it).
+     * A name changed by the user stays.
      *
      * @param id object id below the instance
      * @param type object type
@@ -860,7 +906,9 @@ class Smgw extends utils.Adapter {
         if (this.created.has(id)) {
             return;
         }
-        await this.extendObject(id, { type, common, native: {} } as ioBroker.SettableObject);
+        await this.extendObject(id, { type, common, native: {} } as ioBroker.SettableObject, {
+            preserve: { common: ['name'] },
+        });
         this.created.add(id);
     }
 

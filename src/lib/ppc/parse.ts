@@ -76,8 +76,6 @@ export function parseToken(html: string): string | null {
 
 /** Data from the footer of every page. */
 export interface Footer {
-    /** Gateway clock, German time text */
-    gatewayTime: string | null;
     /** Last time synchronisation of the gateway with the meter operator, German time text */
     lastSync: string | null;
     /** Firmware, e.g. "00950-34900" */
@@ -85,7 +83,7 @@ export interface Footer {
 }
 
 /**
- * Reads clock, last synchronisation and firmware from the page footer.
+ * Reads last synchronisation and firmware from the page footer.
  *
  * @param html page
  */
@@ -93,10 +91,8 @@ export function parseFooter(html: string): Footer {
     const ts = /<p id='div_timestamp'>([\s\S]*?)<\/p>/.exec(html);
     const fw = /<p id='div_fwversion'>([\s\S]*?)<\/p>/.exec(html);
     const tsText = ts ? textOf(ts[1]) : '';
-    const clock = /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/.exec(tsText);
     const sync = /Synchronisation:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/.exec(tsText);
     return {
-        gatewayTime: clock ? clock[1] : null,
         lastSync: sync ? sync[1] : null,
         firmware: fw ? textOf(fw[1]) || null : null,
     };
@@ -171,27 +167,6 @@ export function parseMeters(html: string): Meter[] {
  */
 function meterIdOf(name: string): string {
     return name.replace(/\.sm$/i, '').split('.').pop() ?? name;
-}
-
-/**
- * Hidden fields of the form with the given name.
- *
- * @param html page
- * @param formName value of the name attribute of the form
- */
-export function formFields(html: string, formName: string): Record<string, string> {
-    const form = new RegExp(`<form[^>]*name=['"]${formName}['"][\\s\\S]*?</form>`).exec(html);
-    const fields: Record<string, string> = {};
-    if (!form) {
-        return fields;
-    }
-    for (const m of form[0].matchAll(/<input\b[^>]*>/gi)) {
-        const a = attributes(m[0]);
-        if (a.name && a.name !== 'tkn' && a.type === 'hidden') {
-            fields[a.name] = a.value ?? '';
-        }
-    }
-    return fields;
 }
 
 /**

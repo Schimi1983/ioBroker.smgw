@@ -17,7 +17,7 @@ Der Adapter holt sie in ioBroker:
 - **Zeitvariabler Tarif** (TAF-2, z. B. zeitvariable Netzentgelte nach §14a): aktuelle Stufe, Zeitfenster von heute und Verbrauch je Stufe
 - Gaszähler, die am selben Gateway hängen (Zählerstand, heute, gestern, Monat; noch nicht mit einem echten Gaszähler getestet, Rückmeldung willkommen)
 
-Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit geschrieben. History, SQL oder InfluxDB bekommen so lückenlose 15-Minuten-Werte, auch wenn du nur einmal pro Stunde ausliest.
+Verpasste Viertelstunden werden später nachgeholt und mit ihrer eigenen Uhrzeit geschrieben. History, SQL oder InfluxDB bekommen so lückenlose 15-Minuten-Werte, auch wenn du nur einmal pro Stunde ausliest. Nach einer längeren Pause (Adapter gestoppt, Gateway nicht erreichbar) werden bis zu 7 Tage nachgeholt.
 
 **Nicht möglich:** Live-Leistung im Sekundentakt. Das Gateway speichert nur Viertelstundenwerte. Für Live-Werte brauchst du einen optischen Lesekopf am Zähler (z. B. mit dem [smartmeter-Adapter](https://github.com/Apollon77/ioBroker.smartmeter)) oder ein Gerät wie den Tibber Pulse.
 

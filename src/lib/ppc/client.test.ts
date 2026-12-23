@@ -75,4 +75,54 @@ describe('PPC client certificate check', () => {
         expect(seen[seen.length - 1]).to.equal('GET /smgw/ no-auth');
         await s.logout();
     });
+
+    it('sends neither credentials nor form data when the certificate changes during a session', async () => {
+        const page = "<input type='hidden' name='tkn' value='abc'>";
+        const received: string[] = [];
+        // Starts a gateway that asks for a Digest login and records every decrypted byte it gets.
+        const start = (cert: string, port: number, record: boolean): Promise<Server> =>
+            new Promise(resolve => {
+                const s = createServer({ key: fixture(`${cert}.key`), cert: fixture(`${cert}.crt`) }, (req, res) => {
+                    if (!req.headers.authorization) {
+                        res.statusCode = 401;
+                        res.setHeader('WWW-Authenticate', 'Digest realm="SmartMeterGateway", nonce="abc", qop="auth"');
+                    }
+                    res.end(page);
+                });
+                if (record) {
+                    s.on('secureConnection', socket => socket.on('data', (d: Buffer) => received.push(d.toString())));
+                }
+                s.listen(port, '127.0.0.1', () => resolve(s));
+            });
+        const stop = (s: Server): Promise<void> =>
+            new Promise(resolve => {
+                s.close(() => resolve());
+                s.closeAllConnections();
+            });
+
+        const known = await start('test-gateway', 0, false);
+        const port = (known.address() as AddressInfo).port;
+        const options = { host: `127.0.0.1:${port}`, username: 'user', password: 'secret', timeoutMs: 5_000 };
+        const first = new SmgwSession(options);
+        await first.login();
+        const s = new SmgwSession({ ...options, fingerprint: first.fingerprint });
+        await s.login();
+        expect(await s.post({ action: 'meterform' })).to.equal(page);
+        await stop(known);
+
+        // Same address, other certificate: the session still holds the Digest challenge and a cached TLS session.
+        const other = await start('test-gateway2', port, true);
+        let error: unknown;
+        try {
+            await s.post({ action: 'meterform' });
+        } catch (e) {
+            error = e;
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+        await s.logout();
+        await first.logout();
+        await stop(other);
+        expect((error as GatewayError).kind).to.equal('certificate');
+        expect(received).to.deep.equal([]);
+    });
 });

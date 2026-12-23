@@ -21,7 +21,6 @@ describe('PPC pages', () => {
         const html = page('login.html');
         expect(parseToken(html)).to.match(/^[0-9a-f]{64}$/);
         expect(parseFooter(html)).to.deep.equal({
-            gatewayTime: '2026-12-16 17:09:14',
             lastSync: '2026-12-16 16:30:59',
             firmware: '00950-34900',
         });

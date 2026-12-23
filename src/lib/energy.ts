@@ -8,9 +8,42 @@ export interface Reading {
 /** Window after midnight in which the gateway stores the reading that opens a day (it writes hh:00:01). */
 export const BOUNDARY_WINDOW_MS = 15 * 60_000;
 
+/** Longest distance of two readings that still counts as a quarter hour (the gateway writes a few seconds late). */
+const QUARTER_HOUR_MAX_MS = 20 * 60_000;
+/** How far back missed readings are fetched after a long outage. */
+export const MAX_CATCH_UP_MS = 7 * 24 * 3600_000;
+/** Longest range of one query, to keep the pages of the gateway small. */
+const MAX_QUERY_MS = 24 * 3600_000;
+
+/**
+ * Ranges of time to ask the gateway for, oldest first. Continues right after the last known reading, also across
+ * midnight and after an outage (at most {@link MAX_CATCH_UP_MS}). Without a known reading it starts with the last
+ * reading of yesterday, so that the first quarter hour of today gets its average power too.
+ *
+ * @param lastTimes times of the last known reading of every series of the meter
+ * @param today start of the current day
+ * @param now end of the range
+ */
+export function readingRanges(lastTimes: number[], today: Date, now: Date): { from: Date; to: Date }[] {
+    let from = today.getTime() - BOUNDARY_WINDOW_MS;
+    if (lastTimes.length > 0) {
+        // A series that the gateway no longer delivers must not hold back the others.
+        const newest = Math.max(...lastTimes);
+        const oldest = Math.min(...lastTimes.filter(t => newest - t <= MAX_QUERY_MS));
+        from = Math.max(oldest + 1000, now.getTime() - MAX_CATCH_UP_MS);
+    }
+    const ranges: { from: Date; to: Date }[] = [];
+    while (from < now.getTime()) {
+        const to = Math.min(from + MAX_QUERY_MS, now.getTime());
+        ranges.push({ from: new Date(from), to: new Date(to) });
+        from = to + 1000;
+    }
+    return ranges;
+}
+
 /**
  * Average power between consecutive readings, in W, stamped with the end of each interval.
- * Intervals longer than a day or with a falling meter reading (meter change) are left out.
+ * Intervals longer than a quarter hour or with a falling meter reading (meter change) are left out.
  *
  * @param readings readings sorted by time
  * @param previous last reading before the list, if known
@@ -20,10 +53,10 @@ export function averagePowers(readings: Reading[], previous?: Reading): { time: 
     let prev = previous;
     for (const r of readings) {
         if (prev) {
-            const hours = (r.time.getTime() - prev.time.getTime()) / 3600_000;
+            const ms = r.time.getTime() - prev.time.getTime();
             const delta = r.value - prev.value;
-            if (hours > 0 && hours <= 24 && delta >= 0) {
-                result.push({ time: r.time, watts: Math.round((delta / hours) * 1000) });
+            if (ms > 0 && ms <= QUARTER_HOUR_MAX_MS && delta >= 0) {
+                result.push({ time: r.time, watts: Math.round((delta / (ms / 3600_000)) * 1000) });
             }
         }
         prev = r;

@@ -24,7 +24,7 @@ This adapter reads them into ioBroker:
 - **Time-variable tariff** (TAF-2, e.g. time-variable grid fees): current stage, today's time windows and consumption per stage
 - Gas meters connected to the same gateway (meter reading, today, yesterday, month; not yet tested with a real gas meter, feedback welcome)
 
-Missed quarter hours are fetched later and written with their own time, so history adapters (History, SQL, InfluxDB) get gap-free 15-minute data even if you read only once an hour.
+Missed quarter hours are fetched later and written with their own time, so history adapters (History, SQL, InfluxDB) get gap-free 15-minute data even if you read only once an hour. After a longer break (adapter stopped, gateway not reachable) up to 7 days are fetched.
 
 **Not possible:** live power in seconds. The gateway only stores quarter-hour values. For live values you need an optical reading head on the meter (e.g. with the [smartmeter adapter](https://github.com/Apollon77/ioBroker.smartmeter)) or a device such as the Tibber Pulse.
 
@@ -107,6 +107,14 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Fixed: quarter hours before midnight were missing with intervals of 30 or 60 minutes
+- (Schimi1983) Readings missed while the adapter was stopped or the gateway was not reachable are fetched later (up to 7 days), and a restart no longer writes the readings of the day twice
+- (Schimi1983) The certificate check now also covers the very first session, and data is only handed over after the check
+- (Schimi1983) `power` is only written for real quarter hours, not as an average over a longer gap
+- (Schimi1983) States of a time-variable tariff that is no longer set up are emptied, names changed by the user are kept, `info.connection` is set to `false` when the adapter stops
+
 ### 0.2.1 (2026-12-20)
 
 - (Schimi1983) After a lock of the HAN access the adapter tries again at the next regular reading once the lock has ended, instead of waiting 30 minutes (30 minutes remain if the gateway names no time)

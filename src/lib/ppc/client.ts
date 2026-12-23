@@ -64,17 +64,13 @@ export class SmgwSession {
         this.url = new URL(HAN_PATH, normalizeHost(options.host));
         // The gateway presents a self-signed certificate issued to itself (BSI TR-03109); there is no CA
         // that could verify it, so certificate checks are switched off for this one connection only.
-        this.agent = new Agent({ rejectUnauthorized: false, keepAlive: true, maxSockets: 1 });
+        // Without a TLS session cache every new connection makes the gateway show its certificate again.
+        this.agent = new Agent({ rejectUnauthorized: false, keepAlive: true, maxSockets: 1, maxCachedSessions: 0 });
     }
 
     /** SHA-256 fingerprint of the gateway certificate, known after the first answer. */
     get fingerprint(): string {
         return this.seenFingerprint;
-    }
-
-    /** True while logged in. */
-    get loggedIn(): boolean {
-        return this.token !== null;
     }
 
     /**
@@ -222,20 +218,25 @@ export class SmgwSession {
                 },
             );
             // Trust on first use: the certificate cannot be verified against a CA (see constructor), but it must
-            // stay the same. The check runs before the request is written, so no credentials go to another device.
+            // stay the same. Headers and body are handed over only after the check: Node may otherwise send data
+            // that is already waiting before it reports the finished handshake.
             req.on('socket', socket => {
                 const tls = socket as TLSSocket;
                 const check = (): void => {
                     const fp = tls.getPeerCertificate()?.fingerprint256 ?? '';
-                    this.seenFingerprint = fp;
-                    if (this.options.fingerprint && fp !== this.options.fingerprint) {
+                    // At the first use the certificate of the login counts for the rest of the session.
+                    const expected = this.options.fingerprint || this.seenFingerprint;
+                    if (expected && fp !== expected) {
                         req.destroy(
                             new GatewayError(
                                 'certificate',
                                 `The gateway at ${this.url.host} presents a different certificate than before`,
                             ),
                         );
+                        return;
                     }
+                    this.seenFingerprint = fp;
+                    req.end(body ?? undefined);
                 };
                 // A kept-alive socket already knows the certificate; a new one learns it during the handshake.
                 if (tls.getPeerCertificate?.()?.fingerprint256) {
@@ -256,10 +257,6 @@ export class SmgwSession {
                           ),
                 ),
             );
-            if (body !== null) {
-                req.write(body);
-            }
-            req.end();
         });
     }
 }
