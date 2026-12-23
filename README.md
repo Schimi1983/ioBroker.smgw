@@ -107,7 +107,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.2 (2026-12-23)
 
 - (Schimi1983) Fixed: quarter hours before midnight were missing with intervals of 30 or 60 minutes
 - (Schimi1983) Readings missed while the adapter was stopped or the gateway was not reachable are fetched later (up to 7 days), and a restart no longer writes the readings of the day twice
@@ -136,10 +136,6 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 ### 0.0.2 (2026-12-19)
 
 - (Schimi1983) Dependencies updated
-
-### 0.0.1 (2026-12-16)
-
-- (Schimi1983) First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
