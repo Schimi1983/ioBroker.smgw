@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { reviewLog } from './gatewaylog';
+import { LOG_REVIEW_MS, reviewLog, reviewStart } from './gatewaylog';
 import { type LogEntry, parseLog } from './ppc/parse';
 import { parseGatewayTime } from './time';
 
@@ -64,6 +64,15 @@ describe('gateway log', () => {
         assert.equal(stopped.problems.length, 1);
         const resumed = reviewLog([entry('2026-12-21 08:00:00', 10261)], false, parseGatewayTime);
         assert.equal(resumed.measuring, true);
+    });
+
+    it('continues where the last review ended, at most three days back', () => {
+        const now = Date.parse('2026-12-24T12:00:00Z');
+        assert.equal(reviewStart(0, now), now - LOG_REVIEW_MS, 'first review: the last day');
+        assert.equal(reviewStart(now - LOG_REVIEW_MS, now), now - LOG_REVIEW_MS);
+        // the review of yesterday failed
+        assert.equal(reviewStart(now - 2 * LOG_REVIEW_MS, now), now - 2 * LOG_REVIEW_MS);
+        assert.equal(reviewStart(now - 9 * LOG_REVIEW_MS, now), now - 3 * LOG_REVIEW_MS);
     });
 
     it('reports a failed login', () => {
