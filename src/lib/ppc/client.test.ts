@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
@@ -43,9 +43,9 @@ describe('PPC client certificate check', () => {
         try {
             await s.login();
         } catch (e) {
-            expect((e as GatewayError).kind).to.equal('auth');
+            assert.equal((e as GatewayError).kind, 'auth');
         }
-        expect(s.fingerprint).to.match(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+        assert.match(s.fingerprint, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
         await s.logout();
     });
 
@@ -57,8 +57,8 @@ describe('PPC client certificate check', () => {
         } catch (e) {
             error = e;
         }
-        expect((error as GatewayError).kind).to.equal('certificate');
-        expect(seen).to.deep.equal([]);
+        assert.equal((error as GatewayError).kind, 'certificate');
+        assert.deepEqual(seen, []);
         await s.logout();
     });
 
@@ -70,9 +70,9 @@ describe('PPC client certificate check', () => {
         seen.length = 0;
 
         const s = session(fingerprint);
-        await s.login().catch(e => expect((e as GatewayError).kind).to.equal('auth'));
-        expect(await s.probeHanApi()).to.equal(404);
-        expect(seen[seen.length - 1]).to.equal('GET /smgw/ no-auth');
+        await s.login().catch(e => assert.equal((e as GatewayError).kind, 'auth'));
+        assert.equal(await s.probeHanApi(), 404);
+        assert.equal(seen[seen.length - 1], 'GET /smgw/ no-auth');
         await s.logout();
     });
 
@@ -107,7 +107,7 @@ describe('PPC client certificate check', () => {
         await first.login();
         const s = new SmgwSession({ ...options, fingerprint: first.fingerprint });
         await s.login();
-        expect(await s.post({ action: 'meterform' })).to.equal(page);
+        assert.equal(await s.post({ action: 'meterform' }), page);
         await stop(known);
 
         // Same address, other certificate: the session still holds the Digest challenge and a cached TLS session.
@@ -122,7 +122,7 @@ describe('PPC client certificate check', () => {
         await s.logout();
         await first.logout();
         await stop(other);
-        expect((error as GatewayError).kind).to.equal('certificate');
-        expect(received).to.deep.equal([]);
+        assert.equal((error as GatewayError).kind, 'certificate');
+        assert.deepEqual(received, []);
     });
 });
