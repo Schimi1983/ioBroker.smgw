@@ -15,7 +15,8 @@ Thumbs.db
 
 # i18n intermediate files
 admin/i18n/flat.txt
-admin/i18n/*/flat.txt.commitmessage
+admin/i18n/*/flat.txt
+.commitmessage
 
 # Compiled TypeScript, built by CI before publishing to npm (common.nogit)
 build/
