@@ -3,8 +3,8 @@
  * through its local HAN customer interface.
  */
 import * as utils from '@iobroker/adapter-core';
-import { GatewayError, SmgwSession } from './lib/ppc/client';
-import { reviewLog } from './lib/gatewaylog';
+import { GatewayError, normalizeHost, SmgwSession } from './lib/ppc/client';
+import { LOG_REVIEW_MS, reviewLog, reviewStart } from './lib/gatewaylog';
 import {
     averagePowers,
     BOUNDARY_WINDOW_MS,
@@ -39,8 +39,6 @@ const POLL_OFFSET_MS = 2 * 60_000;
 /** Pause after the gateway reported that the HAN login is locked without naming the remaining time. */
 const LOCKED_PAUSE_MS = 30 * 60_000;
 const ALLOWED_INTERVALS = [15, 30, 60];
-/** How often the consumer log of the gateway is looked through. */
-const LOG_REVIEW_MS = 24 * 3600_000;
 /** Length of one log query; the gateway shows at most 100 entries per query. */
 const LOG_CHUNK_MS = 6 * 3600_000;
 
@@ -130,8 +128,12 @@ class Smgw extends utils.Adapter {
     private fingerprint = '';
     /** Firmware for which the BSI HAN interface was last looked for */
     private probedFirmware: string | null = null;
-    /** End of the range of the last log review */
+    /** End of the range of the gateway log that was looked through successfully */
     private logReviewedUntil = 0;
+    /** Earliest time of the next log review */
+    private nextLogReview = 0;
+    /** Whether the user was already told that the gateway lists no meter */
+    private noMeterWarned = false;
     /** Whether the gateway measures, according to its log */
     private measuring = true;
     /** Gateway time text of the newest problem already reported */
@@ -166,6 +168,12 @@ class Smgw extends utils.Adapter {
             );
             return;
         }
+        if (!URL.canParse(normalizeHost(cfg.host))) {
+            this.log.error(
+                `The address of the gateway "${cfg.host}" is not valid. Please enter an IP address or a host name in the settings of this instance, e.g. 192.168.1.200.`,
+            );
+            return;
+        }
         const stored = await this.getStateAsync('info.certificate');
         this.fingerprint = typeof stored?.val === 'string' ? stored.val : '';
         const measuring = await this.getStateAsync('info.measuring');
@@ -185,17 +193,28 @@ class Smgw extends utils.Adapter {
      * @param obj message from the settings page
      */
     private onMessage(obj: ioBroker.Message): void {
-        if (obj?.command !== 'acceptCertificate') {
+        if (!obj?.command) {
+            return;
+        }
+        const reply = (answer: Record<string, string>): void => {
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, answer, obj.callback);
+            }
+        };
+        if (obj.command !== 'acceptCertificate') {
+            reply({ error: `Unknown command "${obj.command}"` });
             return;
         }
         void (async () => {
             await this.writeState('info.certificate', '', { name: NAMES.certificate, type: 'string', role: 'text' });
             this.log.info('The stored certificate of the gateway was reset; the next login stores the new one');
-            if (obj.callback) {
-                this.sendTo(obj.from, obj.command, { result: 'OK' }, obj.callback);
-            }
+            reply({ result: 'OK' });
             this.restart();
-        })().catch(e => this.log.error(`Resetting the certificate failed: ${String(e)}`));
+        })().catch(e => {
+            const text = `Resetting the certificate failed: ${String(e)}`;
+            this.log.error(text);
+            reply({ error: text });
+        });
     }
 
     /**
@@ -266,8 +285,10 @@ class Smgw extends utils.Adapter {
             }
             const meters = parseMeters(await session.post({ action: 'meterform' }));
             if (meters.length === 0) {
-                this.log.warn('The gateway lists no meter for this HAN user');
+                // Only the meter operator can change this, so one warning is enough.
+                this.log[this.noMeterWarned ? 'debug' : 'warn']('The gateway lists no meter for this HAN user');
             }
+            this.noMeterWarned = meters.length === 0;
             for (const meter of meters) {
                 await this.readMeter(session, meter, now);
             }
@@ -276,8 +297,11 @@ class Smgw extends utils.Adapter {
                 now,
                 meters.map(m => m.meterId),
             );
-            if (now.getTime() - this.logReviewedUntil >= LOG_REVIEW_MS) {
+            if (now.getTime() >= this.nextLogReview) {
                 await this.reviewGatewayLog(session, now);
+            }
+            if (this.unloading) {
+                return;
             }
             if (this.failures > 0) {
                 this.log.info('Connection to the gateway is back');
@@ -377,7 +401,9 @@ class Smgw extends utils.Adapter {
      * @param now time of this poll
      */
     private async reviewGatewayLog(session: SmgwSession, now: Date): Promise<void> {
-        const from = this.logReviewedUntil || now.getTime() - LOG_REVIEW_MS;
+        // One try per day, also after an error.
+        this.nextLogReview = now.getTime() + LOG_REVIEW_MS;
+        const from = reviewStart(this.logReviewedUntil, now.getTime());
         const entries: LogEntry[] = [];
         try {
             await session.post({ action: 'logform' });
@@ -398,8 +424,8 @@ class Smgw extends utils.Adapter {
                 entries.push(...page);
             }
         } catch (e) {
-            // try again tomorrow; the readings are not affected
-            this.logReviewedUntil = now.getTime();
+            // The review of tomorrow starts here again; the readings are not affected.
+            this.logReviewedUntil = from;
             this.log.debug(`Reading the gateway log failed: ${String(e)}`);
             return;
         }
@@ -863,7 +889,7 @@ class Smgw extends utils.Adapter {
      */
     private async updateStages(): Promise<void> {
         this.clearTimeout(this.stageTimer);
-        if (this.tariffs.size === 0) {
+        if (this.tariffs.size === 0 || this.unloading) {
             return;
         }
         const now = new Date();

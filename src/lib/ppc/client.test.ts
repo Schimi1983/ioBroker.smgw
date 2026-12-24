@@ -1,13 +1,72 @@
-import { expect } from 'chai';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { GatewayError } from './client';
-import { SmgwSession } from './client';
+import { normalizeHost, SmgwSession } from './client';
 
 // Self-signed certificate made only for these tests.
 const fixture = (name: string): string => readFileSync(join(__dirname, 'fixtures', name), 'utf8');
+
+describe('normalizeHost', () => {
+    it('turns the usual ways to write an address into a valid URL', () => {
+        assert.equal(normalizeHost(' 192.168.1.200 '), 'https://192.168.1.200');
+        assert.equal(normalizeHost('http://192.168.1.200/'), 'https://192.168.1.200');
+        assert.equal(normalizeHost('fe80::1'), 'https://[fe80::1]');
+        for (const host of ['192.168.1.200', 'smgw.fritz.box:443', 'https://192.168.1.200/', 'fe80::1', '[fe80::1]']) {
+            assert.ok(URL.canParse(normalizeHost(host)), host);
+        }
+    });
+
+    it('leaves typing errors recognisable, the adapter reports them at the start', () => {
+        for (const host of ['my gateway', '192.168.1.300', '192.168.1.200:abc']) {
+            assert.equal(URL.canParse(normalizeHost(host)), false, host);
+        }
+    });
+});
+
+describe('PPC client logout', () => {
+    it('sends nothing more when the adapter stops during a running request', async () => {
+        const actions: string[] = [];
+        const page = '<input type="hidden" name="tkn" value="0123456789abcdef">';
+        const server = createServer(
+            { key: fixture('test-gateway.key'), cert: fixture('test-gateway.crt') },
+            (req, res) => {
+                let body = '';
+                req.on('data', (d: Buffer) => (body += d.toString()));
+                req.on('end', () => {
+                    actions.push(new URLSearchParams(body).get('action') ?? req.method ?? '');
+                    // The gateway needs a moment for a page, so the logout has to wait for the running request.
+                    setTimeout(() => res.end(page), 50);
+                });
+            },
+        );
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        const s = new SmgwSession({
+            host: `127.0.0.1:${(server.address() as AddressInfo).port}`,
+            username: 'user',
+            password: 'secret',
+            timeoutMs: 5_000,
+        });
+        await s.login();
+        // What a poll does: the next request right after the answer, the logout at the end in any case.
+        const poll = (async () => {
+            try {
+                await s.post({ action: 'meterform' });
+                await s.post({ action: 'tariffform' });
+            } finally {
+                await s.logout();
+            }
+        })().catch((e: unknown) => e);
+        await s.logout();
+        assert.ok((await poll) instanceof Error);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
+        assert.deepEqual(actions, ['GET', 'meterform', 'logout']);
+    });
+});
 
 describe('PPC client certificate check', () => {
     let server: Server;
@@ -43,9 +102,9 @@ describe('PPC client certificate check', () => {
         try {
             await s.login();
         } catch (e) {
-            expect((e as GatewayError).kind).to.equal('auth');
+            assert.equal((e as GatewayError).kind, 'auth');
         }
-        expect(s.fingerprint).to.match(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+        assert.match(s.fingerprint, /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
         await s.logout();
     });
 
@@ -57,8 +116,8 @@ describe('PPC client certificate check', () => {
         } catch (e) {
             error = e;
         }
-        expect((error as GatewayError).kind).to.equal('certificate');
-        expect(seen).to.deep.equal([]);
+        assert.equal((error as GatewayError).kind, 'certificate');
+        assert.deepEqual(seen, []);
         await s.logout();
     });
 
@@ -70,9 +129,9 @@ describe('PPC client certificate check', () => {
         seen.length = 0;
 
         const s = session(fingerprint);
-        await s.login().catch(e => expect((e as GatewayError).kind).to.equal('auth'));
-        expect(await s.probeHanApi()).to.equal(404);
-        expect(seen[seen.length - 1]).to.equal('GET /smgw/ no-auth');
+        await s.login().catch(e => assert.equal((e as GatewayError).kind, 'auth'));
+        assert.equal(await s.probeHanApi(), 404);
+        assert.equal(seen[seen.length - 1], 'GET /smgw/ no-auth');
         await s.logout();
     });
 
@@ -107,7 +166,7 @@ describe('PPC client certificate check', () => {
         await first.login();
         const s = new SmgwSession({ ...options, fingerprint: first.fingerprint });
         await s.login();
-        expect(await s.post({ action: 'meterform' })).to.equal(page);
+        assert.equal(await s.post({ action: 'meterform' }), page);
         await stop(known);
 
         // Same address, other certificate: the session still holds the Digest challenge and a cached TLS session.
@@ -122,7 +181,7 @@ describe('PPC client certificate check', () => {
         await s.logout();
         await first.logout();
         await stop(other);
-        expect((error as GatewayError).kind).to.equal('certificate');
-        expect(received).to.deep.equal([]);
+        assert.equal((error as GatewayError).kind, 'certificate');
+        assert.deepEqual(received, []);
     });
 });

@@ -107,6 +107,14 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Fixed: if the gateway log could not be read, its messages of that day were never reported; they are now looked at with the next daily check (up to 3 days back)
+- (Schimi1983) When the instance is stopped or restarted during a reading, it now has time to log out of the gateway, so that TRuDI or the restarted instance can log in right away
+- (Schimi1983) An invalid gateway address is reported in the log with a hint what to correct
+- (Schimi1983) "The gateway lists no meter for this HAN user" is only logged once as a warning instead of with every reading
+- (Schimi1983) "Accept new certificate" can only be clicked while the instance is running and shows an error if it fails
+
 ### 0.2.2 (2026-12-23)
 
 - (Schimi1983) Fixed: quarter hours before midnight were missing with intervals of 30 or 60 minutes

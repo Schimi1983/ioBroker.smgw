@@ -9,6 +9,21 @@ const LOG_WRAPS = 10253;
 /** A restart stops measuring for a moment; a resume within this time is normal. */
 const RESTART_MS = 10 * 60_000;
 
+/** How often the consumer log of the gateway is looked through. */
+export const LOG_REVIEW_MS = 24 * 3600_000;
+/** Longest range of one review: every 6 hours of log are one more request while the session is open. */
+const LOG_REVIEW_MAX_MS = 3 * LOG_REVIEW_MS;
+
+/**
+ * Start of the range for the next review of the log: where the last one ended, but not too far back.
+ *
+ * @param reviewedUntil end of the range already looked through, 0 if there was no review yet
+ * @param now time of the review
+ */
+export function reviewStart(reviewedUntil: number, now: number): number {
+    return Math.max(reviewedUntil || now - LOG_REVIEW_MS, now - LOG_REVIEW_MAX_MS);
+}
+
 /** Result of looking through log entries. */
 export interface LogReview {
     /** Whether the gateway measures after the last entry */

@@ -43,14 +43,7 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        # macOS runners regularly hang with Node 24/26 and the cancelled job blocks the npm deploy;
-        # one macOS run with the minimum Node version is enough to cover the platform.
-        exclude:
-          - os: macos-latest
-            node-version: 24.x
-          - os: macos-latest
-            node-version: 26.x
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1

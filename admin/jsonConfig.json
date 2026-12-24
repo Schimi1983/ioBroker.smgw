@@ -131,6 +131,7 @@
             "help": "help_acceptCertificate",
             "variant": "outlined",
             "showProcess": true,
+            "disabled": "!_alive",
             "newLine": true
         },
         "_lGuide": {
