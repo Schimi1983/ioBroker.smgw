@@ -1,6 +1,6 @@
 {
   "name": "iobroker.smgw",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Reads meter readings, quarter-hour power and the time-variable tariff from your smart meter gateway (PPC) over the local HAN interface",
   "author": {
     "name": "Schimi",

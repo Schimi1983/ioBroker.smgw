@@ -107,7 +107,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.2.3 (2026-12-24)
 
 - (Schimi1983) Fixed: if the gateway log could not be read, its messages of that day were never reported; they are now looked at with the next daily check (up to 3 days back)
 - (Schimi1983) When the instance is stopped or restarted during a reading, it now has time to log out of the gateway, so that TRuDI or the restarted instance can log in right away
@@ -140,10 +140,6 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 - (Schimi1983) Address hints in the guide and settings corrected
 - (Schimi1983) Errors in timed tasks are logged instead of crashing the adapter
 - (Schimi1983) Unsupported gateway type in the settings is reported
-
-### 0.0.2 (2026-12-19)
-
-- (Schimi1983) Dependencies updated
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
