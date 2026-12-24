@@ -141,6 +141,7 @@
     "mode": "daemon",
     "type": "energy",
     "compact": true,
+    "stopTimeout": 5000,
     "connectionType": "local",
     "dataSource": "poll",
     "adminUI": {

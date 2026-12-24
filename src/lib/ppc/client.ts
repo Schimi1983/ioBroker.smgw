@@ -58,6 +58,8 @@ export class SmgwSession {
     private cookie = '';
     private token: string | null = null;
     private seenFingerprint = '';
+    /** The logout, as soon as it was started */
+    private closing: Promise<void> | null = null;
 
     /** @param options connection settings */
     constructor(private readonly options: ClientOptions) {
@@ -101,7 +103,9 @@ export class SmgwSession {
      * @param fields form fields including "action"
      */
     async post(fields: Record<string, string>): Promise<string> {
-        if (!this.token) {
+        // After the logout was started, a running poll must not send anything more: its next request would arrive
+        // after the logout and could occupy the only session of the gateway again.
+        if (!this.token || this.closing) {
             throw new GatewayError('protocol', 'Not logged in');
         }
         const body = new URLSearchParams({ tkn: this.token, ...fields }).toString();
@@ -132,8 +136,15 @@ export class SmgwSession {
 
     /**
      * Ends the session. Errors are ignored: the gateway ends a forgotten session by itself after a while.
+     * Can be called twice (by the poll and when the adapter stops), the logout is sent only once.
      */
-    async logout(): Promise<void> {
+    logout(): Promise<void> {
+        this.closing ??= this.close();
+        return this.closing;
+    }
+
+    /** Sends the logout and closes the connection. */
+    private async close(): Promise<void> {
         if (this.token) {
             try {
                 await this.post({ action: 'logout' });

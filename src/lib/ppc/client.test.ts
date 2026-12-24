@@ -4,10 +4,69 @@ import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import type { GatewayError } from './client';
-import { SmgwSession } from './client';
+import { normalizeHost, SmgwSession } from './client';
 
 // Self-signed certificate made only for these tests.
 const fixture = (name: string): string => readFileSync(join(__dirname, 'fixtures', name), 'utf8');
+
+describe('normalizeHost', () => {
+    it('turns the usual ways to write an address into a valid URL', () => {
+        assert.equal(normalizeHost(' 192.168.1.200 '), 'https://192.168.1.200');
+        assert.equal(normalizeHost('http://192.168.1.200/'), 'https://192.168.1.200');
+        assert.equal(normalizeHost('fe80::1'), 'https://[fe80::1]');
+        for (const host of ['192.168.1.200', 'smgw.fritz.box:443', 'https://192.168.1.200/', 'fe80::1', '[fe80::1]']) {
+            assert.ok(URL.canParse(normalizeHost(host)), host);
+        }
+    });
+
+    it('leaves typing errors recognisable, the adapter reports them at the start', () => {
+        for (const host of ['my gateway', '192.168.1.300', '192.168.1.200:abc']) {
+            assert.equal(URL.canParse(normalizeHost(host)), false, host);
+        }
+    });
+});
+
+describe('PPC client logout', () => {
+    it('sends nothing more when the adapter stops during a running request', async () => {
+        const actions: string[] = [];
+        const page = '<input type="hidden" name="tkn" value="0123456789abcdef">';
+        const server = createServer(
+            { key: fixture('test-gateway.key'), cert: fixture('test-gateway.crt') },
+            (req, res) => {
+                let body = '';
+                req.on('data', (d: Buffer) => (body += d.toString()));
+                req.on('end', () => {
+                    actions.push(new URLSearchParams(body).get('action') ?? req.method ?? '');
+                    // The gateway needs a moment for a page, so the logout has to wait for the running request.
+                    setTimeout(() => res.end(page), 50);
+                });
+            },
+        );
+        await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+        const s = new SmgwSession({
+            host: `127.0.0.1:${(server.address() as AddressInfo).port}`,
+            username: 'user',
+            password: 'secret',
+            timeoutMs: 5_000,
+        });
+        await s.login();
+        // What a poll does: the next request right after the answer, the logout at the end in any case.
+        const poll = (async () => {
+            try {
+                await s.post({ action: 'meterform' });
+                await s.post({ action: 'tariffform' });
+            } finally {
+                await s.logout();
+            }
+        })().catch((e: unknown) => e);
+        await s.logout();
+        assert.ok((await poll) instanceof Error);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
+        assert.deepEqual(actions, ['GET', 'meterform', 'logout']);
+    });
+});
 
 describe('PPC client certificate check', () => {
     let server: Server;
