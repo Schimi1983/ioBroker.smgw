@@ -12,8 +12,10 @@ export const BOUNDARY_WINDOW_MS = 15 * 60_000;
 const QUARTER_HOUR_MAX_MS = 20 * 60_000;
 /** How far back missed readings are fetched after a long outage. */
 export const MAX_CATCH_UP_MS = 7 * 24 * 3600_000;
-/** Longest range of one query, to keep the pages of the gateway small. */
-const MAX_QUERY_MS = 24 * 3600_000;
+/** Longest range of one query, as used by the official display software TRuDI. */
+const MAX_QUERY_MS = 4 * 24 * 3600_000;
+/** A series without a reading for this long is no longer delivered by the gateway. */
+const SERIES_GONE_MS = 24 * 3600_000;
 
 /**
  * Ranges of time to ask the gateway for, oldest first. Continues right after the last known reading, also across
@@ -29,7 +31,7 @@ export function readingRanges(lastTimes: number[], today: Date, now: Date): { fr
     if (lastTimes.length > 0) {
         // A series that the gateway no longer delivers must not hold back the others.
         const newest = Math.max(...lastTimes);
-        const oldest = Math.min(...lastTimes.filter(t => newest - t <= MAX_QUERY_MS));
+        const oldest = Math.min(...lastTimes.filter(t => newest - t <= SERIES_GONE_MS));
         from = Math.max(oldest + 1000, now.getTime() - MAX_CATCH_UP_MS);
     }
     const ranges: { from: Date; to: Date }[] = [];

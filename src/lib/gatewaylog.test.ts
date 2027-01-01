@@ -66,6 +66,12 @@ describe('gateway log', () => {
         assert.equal(resumed.measuring, true);
     });
 
+    it('knows the messages of other firmware', () => {
+        const integrity = reviewLog([entry('2026-12-20 10:00:00', 10066, 'FATAL')], true, parseGatewayTime);
+        assert.equal(integrity.measuring, false);
+        assert.equal(reviewLog([entry('2026-12-21 08:00:00', 30300)], false, parseGatewayTime).measuring, true);
+    });
+
     it('continues where the last review ended, at most three days back', () => {
         const now = Date.parse('2026-12-24T12:00:00Z');
         assert.equal(reviewStart(0, now), now - LOG_REVIEW_MS, 'first review: the last day');

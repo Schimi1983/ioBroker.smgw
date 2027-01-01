@@ -39,12 +39,11 @@ describe('energy', () => {
             assert.deepEqual(iso(readingRanges([last], today, now)), [['2026-12-22T22:00:02', '2026-12-22T23:02:00']]);
         });
 
-        it('fetches a longer outage day by day, limited to a week', () => {
-            const ranges = readingRanges([Date.parse('2026-12-20T22:00:01Z')], today, now);
+        it('fetches a longer outage in parts of four days, limited to a week', () => {
+            const ranges = readingRanges([Date.parse('2026-12-17T22:00:01Z')], today, now);
             assert.deepEqual(iso(ranges), [
-                ['2026-12-20T22:00:02', '2026-12-21T22:00:02'],
-                ['2026-12-21T22:00:03', '2026-12-22T22:00:03'],
-                ['2026-12-22T22:00:04', '2026-12-22T23:02:00'],
+                ['2026-12-17T22:00:02', '2026-12-21T22:00:02'],
+                ['2026-12-21T22:00:03', '2026-12-22T23:02:00'],
             ]);
             const limited = readingRanges([Date.parse('2026-11-01T00:00:00Z')], today, now);
             assert.equal(limited[0].from.toISOString(), '2026-12-15T23:02:00.000Z');

@@ -230,7 +230,8 @@ export function parseMeterValues(html: string): MeterValue[] {
         if (flag) {
             valid = flag === '1';
         }
-        const obis = cell('obis');
+        // Older firmware misspells the id of this cell.
+        const obis = cell('obis') ?? textOf(/<td id='table_metervaleus_col_obis'[^>]*>([^<]*)/.exec(row)?.[1] ?? '');
         const value = Number(cell('wert'));
         if (time && obis && Number.isFinite(value) && cell('wert') !== '') {
             values.push({ time, value, unit: cell('einheit') || 'kWh', obis, valid });

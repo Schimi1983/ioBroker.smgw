@@ -107,6 +107,12 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Newer gateways deliver readings, tariff and log as XML files; the adapter now uses them, which needs fewer requests and shorter logins. Gateways without them are still read through their web pages
+- (Schimi1983) Fixed: at the end of summer time the readings of the repeated hour got a wrong time
+- (Schimi1983) Fixed: the message "system integrity can no longer be ensured, measuring is stopped" of the gateway now also sets `info.measuring` to false
+
 ### 0.2.3 (2026-12-24)
 
 - (Schimi1983) Fixed: if the gateway log could not be read, its messages of that day were never reported; they are now looked at with the next daily check (up to 3 days back)

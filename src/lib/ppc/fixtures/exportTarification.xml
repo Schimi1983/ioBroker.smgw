@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns1:object class_id="7" class_version="1" id="01005e31803f.taf029900000000000de0000000000000000000000000000000.sm" xmlns:ns1="urn:k461-dke-de:profile_generic-1" xmlns:ns2="urn:k461-dke-de:extension-1">
+  <ns1:attributes count="3">
+   <ns2:logical_name id="1">01005e31803f.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+   <ns1:capture_objects id="2" count="5">
+   <ns1:capture_object id="1">
+        <ns2:logical_name>0100010800ff.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+        <ns2:class_id>32822</ns2:class_id>
+        <ns2:class_version>1</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+   </ns1:capture_object>
+   <ns1:capture_object id="2">
+        <ns2:logical_name>0100010801ff.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+        <ns2:class_id>32822</ns2:class_id>
+        <ns2:class_version>1</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+   </ns1:capture_object>
+   <ns1:capture_object id="3">
+        <ns2:logical_name>0100010802ff.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+        <ns2:class_id>32822</ns2:class_id>
+        <ns2:class_version>1</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+   </ns1:capture_object>
+   <ns1:capture_object id="4">
+        <ns2:logical_name>0100010803ff.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+        <ns2:class_id>32822</ns2:class_id>
+        <ns2:class_version>1</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+   </ns1:capture_object>
+   <ns1:capture_object id="5">
+        <ns2:logical_name>010001083fff.taf029900000000000de0000000000000000000000000000000.sm</ns2:logical_name>
+        <ns2:class_id>32822</ns2:class_id>
+        <ns2:class_version>1</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+   </ns1:capture_object>
+    </ns1:capture_objects>
+    <ns1:buffer id="3">
+       <ns1:simple_data count="5">
+        <ns1:column count="2" id="1">
+          <ns1:entry_gateway_signed id="1">
+            <ns2:value>
+              <ns2:long64>963433</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>0</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020943800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2026-12-31T23:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+          <ns1:entry_gateway_signed id="2">
+            <ns2:value>
+              <ns2:long64>9951449</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020803800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2027-01-01T17:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+        </ns1:column>
+        <ns1:column count="2" id="2">
+          <ns1:entry_gateway_signed id="1">
+            <ns2:value>
+              <ns2:long64>404194</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020943800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2026-12-31T23:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+          <ns1:entry_gateway_signed id="2">
+            <ns2:value>
+              <ns2:long64>404393</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020803800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2027-01-01T17:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+        </ns1:column>
+        <ns1:column count="2" id="3">
+          <ns1:entry_gateway_signed id="1">
+            <ns2:value>
+              <ns2:long64>2479458</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020943800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2026-12-31T23:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+          <ns1:entry_gateway_signed id="2">
+            <ns2:value>
+              <ns2:long64>2610351</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020803800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2027-01-01T17:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+        </ns1:column>
+        <ns1:column count="2" id="4">
+          <ns1:entry_gateway_signed id="1">
+            <ns2:value>
+              <ns2:long64>6750678</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020943800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2026-12-31T23:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+          <ns1:entry_gateway_signed id="2">
+            <ns2:value>
+              <ns2:long64>6936705</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>-1</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020803800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2027-01-01T17:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+        </ns1:column>
+        <ns1:column count="2" id="5">
+          <ns1:entry_gateway_signed id="1">
+            <ns2:value>
+              <ns2:long64>0</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>0</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020943800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2026-12-31T23:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+          <ns1:entry_gateway_signed id="2">
+            <ns2:value>
+              <ns2:long64>0</ns2:long64>
+            </ns2:value>
+            <ns2:scaler>0</ns2:scaler>
+            <ns2:unit>30</ns2:unit>
+            <ns2:status>
+              <ns2:octet-string>a000000020803800</ns2:octet-string>
+            </ns2:status>
+            <ns2:capture_time>2027-01-01T17:00:00Z</ns2:capture_time>
+            <ns2:smgw_signature>00</ns2:smgw_signature>
+          </ns1:entry_gateway_signed>
+        </ns1:column>
+       </ns1:simple_data>
+    </ns1:buffer>
+  </ns1:attributes>
+</ns1:object>
