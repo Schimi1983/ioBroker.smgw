@@ -107,7 +107,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.3.0 (2027-01-01)
 
 - (Schimi1983) Newer gateways deliver readings, tariff and log as XML files; the adapter now uses them, which needs fewer requests and shorter logins. Gateways without them are still read through their web pages
 - (Schimi1983) Fixed: at the end of summer time the readings of the repeated hour got a wrong time
@@ -137,15 +137,6 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 ### 0.2.0 (2026-12-20)
 
 - (Schimi1983) Once a day the adapter looks through the gateway log and reports warnings and errors (e.g. stopped measuring, full memory, self test with errors) in the log and in `info.measuring` / `info.lastProblem`
-
-### 0.1.0 (2026-12-20)
-
-- (Schimi1983) Default interval for new instances is now one hour (fewer logins in the gateway log, history stays complete)
-- (Schimi1983) The certificate of the gateway is stored at the first login; a different certificate stops reading until it is accepted in the settings
-- (Schimi1983) The adapter tells in the log if a new firmware offers the BSI HAN interface
-- (Schimi1983) Address hints in the guide and settings corrected
-- (Schimi1983) Errors in timed tasks are logged instead of crashing the adapter
-- (Schimi1983) Unsupported gateway type in the settings is reported
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "smgw",
-    "version": "0.2.3",
+    "version": "0.3.0",
     "news": {
+      "0.3.0": {
+        "en": "Newer gateways deliver readings, tariff and log as XML files; the adapter now uses them, which needs fewer requests and shorter logins. Gateways without them are still read through their web pages\nFixed: at the end of summer time the readings of the repeated hour got a wrong time\nFixed: the message \"system integrity can no longer be ensured, measuring is stopped\" of the gateway now also sets `info.measuring` to false",
+        "de": "Neuere Gateways liefern Messwerte, Tarife und Logs als XML-Dateien. Der Adapter nutzt sie jetzt, weniger Anfragen und Logins. Gateways ohne sie werden immer noch auf ihren Webseiten gelesen\nBehoben: Am Ende der Sommerzeit waren die Stundenwiederholungen falsch\nBehoben: Die Meldung „System ist nicht mehr sicher, Messung ist gestoppt“ des Gateways setzt nun auch `info.messing` auf falsch",
+        "ru": "Новые шлюзы предоставляют данные, тарифы и журналы в виде XML-файлов; адаптер теперь использует их, что позволяет сократить количество запросов и сократить время входа в систему. Шлюзы, не использующие их, по-прежнему могут просматривать свои веб-страницы\nИсправлено: в конце летнего времени показания повторного часа оказались неверными\nИсправлено: сообщение шлюза «целостность системы больше не может быть обеспечена, измерение остановлено» теперь также присваивает `info.measuring` значение false",
+        "pt": "Novos gateways fornecem leituras, tarifas e logs em XML; o adaptador agora os usa, exigindo menos pedidos e menos logins. Gateways sem eles ainda são lidos em suas páginas da web\nCorrigido: no final do verão, as leituras da hora repetida erravam\nCorrigido: a mensagem “A integridade do sistema não pode mais ser garantida, a medição parou” do gateway define `info.measuring` como false",
+        "nl": "Nieuwere gateways leveren metingen, tarieven en logbestanden als XML-bestanden; de adapter gebruikt ze nu, waardoor minder aanvragen en kortere aanmeldingen nodig zijn. Gateways zonder gateways worden nog steeds via hun webpagina's gelezen\nOpgelost: aan het einde van de zomer kwamen de meetwaarden van het herhaalde uur op een verkeerd tijdstip\nOpgelost: in het bericht „De integriteit van het systeem kan niet langer worden gegarandeerd, de meting wordt gestopt” van de gateway wordt nu ook ingesteld op `info.meting` op false",
+        "fr": "Les nouvelles passerelles fournissent les relevés, les tarifs et les logs sous forme de fichiers XML ; l'adaptateur les utilise désormais. Les passerelles sans elles sont toujours lues sur leurs pages Web\nCorrigé : à la fin de l'été, les lectures des heures répétées étaient erronées\nCorrigé : le message « L'intégrité du système ne peut plus être garantie, la mesure est arrêtée » de la passerelle donne à « info.measuring » la valeur false",
+        "it": "I nuovi gateway forniscono letture, tariffe e log come file XML; ora li usa, il che richiede meno richieste e accessi più brevi. I gateway senza di essi vengono ancora letti nelle pagine web\nRisolto: a fine estate le letture dell'ora ripetuta erano sbagliate\nRisolto: il messaggio «l'integrità del sistema non è più garantita, la misurazione è interrotta» del gateway ora è false",
+        "es": "Las pasarelas más nuevas ofrecen lecturas, tarifas y registros como archivos XML; el adaptador ahora los usa, lo que reduce las solicitudes y acorta Las pasarelas sin ellas se siguen leyendo en sus páginas web\nCorregido: al final del horario de verano, las lecturas de la hora repetida no eran\nCorregido: el mensaje «la integridad del sistema ya no puede garantizarse, la medición se detiene» de la pasarela ahora también pone «info.measuring» en falso",
+        "pl": "Nowsze bramy dostarczają odczyty, taryfy i dzienniki jako pliki XML; teraz korzysta z nich adapter, co wymaga mniejszej liczby żądań i krótszych logowań. Bramki bez nich są nadal czytane na ich stronach internetowych\nNaprawiono: pod koniec czasu letniego odczyty powtarzanej godziny otrzymały niewłaściwy czas\nNaprawiono: komunikat „integralność systemu nie może być już zapewniona, pomiar jest zatrzymany” bramki teraz również ustawia „info.mesuring” na false",
+        "uk": "Новіші шлюзи доставляють показання, тарифи та журнал у вигляді XML-файлів; адаптер тепер використовує їх, що потребує меншої кількості запитів та коротших входів. Шлюзи без них все ще читаються через їхні веб-сторінки\nВиправлено: наприкінці літнього часу показання повторюваної години отримали неправильний час\nВиправлено: повідомлення «цілісність системи більше не може бути забезпечена, вимірювання зупинено» шлюзу тепер також встановлює `info.măsuring` на false",
+        "zh-cn": "较新的网关以 XML 文件形式提供读数、费率和日志；适配器现在使用它们，这需要更少的请求和更短的登录时间。没有它们的网关仍然可以通读他们的网页\n修复：在夏季结束时，重复小时的读数出现了错误的时间\n修复：网关的 “无法再确保系统完整性，测量已停止” 的消息现在也将`info.measuring`设置为false"
+      },
       "0.2.3": {
         "en": "Fixed: if the gateway log could not be read, its messages of that day were never reported; they are now looked at with the next daily check (up to 3 days back)\nWhen the instance is stopped or restarted during a reading, it now has time to log out of the gateway, so that TRuDI or the restarted instance can log in right away\nAn invalid gateway address is reported in the log with a hint what to correct\n\"The gateway lists no meter for this HAN user\" is only logged once as a warning instead of with every reading\n\"Accept new certificate\" can only be clicked while the instance is running and shows an error if it fails",
         "de": "Behoben: Konnte das Gateway-Logbuch nicht gelesen werden, wurden dessen Einträge von diesem Tag nie gemeldet; jetzt werden sie bei der nächsten täglichen Prüfung mit durchgesehen (bis zu 3 Tage zurück)\nWird die Instanz während eines Abrufs gestoppt oder neu gestartet, hat sie jetzt Zeit, sich vom Gateway abzumelden, sodass sich TRuDI oder die neu gestartete Instanz sofort anmelden kann\nEine ungültige Gateway-Adresse wird im Log gemeldet, mit einem Hinweis, was zu korrigieren ist\n„The gateway lists no meter for this HAN user“ (kein Zähler für diesen HAN-Benutzer) steht nur noch einmal als Warnung im Log statt bei jedem Abruf\n„Neues Zertifikat übernehmen“ lässt sich nur anklicken, während die Instanz läuft, und zeigt einen Fehler an, wenn das Übernehmen fehlschlägt",
@@ -80,19 +93,6 @@
         "pl": "Zaktualizowano zależności",
         "uk": "Залежності оновлені",
         "zh-cn": "依赖关系已更新"
-      },
-      "0.0.1": {
-        "en": "First version: meter readings, quarter-hour power, daily and monthly consumption and the time-variable tariff of PPC smart meter gateways",
-        "de": "Erste Version: Zählerstände, Viertelstunden-Leistung, Tages- und Monatsverbrauch und der zeitvariable Tarif von PPC-Smart-Meter-Gateways",
-        "ru": "Первая версия: показания счётчика, мощность за четверть часа, суточное и месячное потребление и тариф по времени суток для шлюзов PPC",
-        "pt": "Primeira versão: leituras do contador, potência por quarto de hora, consumo diário e mensal e a tarifa variável dos gateways PPC",
-        "nl": "Eerste versie: meterstanden, kwartiervermogen, dag- en maandverbruik en het tijdsafhankelijke tarief van PPC-slimme-metergateways",
-        "fr": "Première version : index du compteur, puissance par quart d’heure, consommation journalière et mensuelle et tarif variable des passerelles PPC",
-        "it": "Prima versione: letture del contatore, potenza per quarto d’ora, consumo giornaliero e mensile e tariffa variabile dei gateway PPC",
-        "es": "Primera versión: lecturas del contador, potencia por cuarto de hora, consumo diario y mensual y tarifa variable de las pasarelas PPC",
-        "pl": "Pierwsza wersja: stany licznika, moc kwadransowa, zużycie dzienne i miesięczne oraz taryfa zmienna w czasie bram PPC",
-        "uk": "Перша версія: показання лічильника, потужність за чверть години, добове та місячне споживання й тариф залежно від часу для шлюзів PPC",
-        "zh-cn": "首个版本：PPC 智能电表网关的电表读数、一刻钟功率、日/月用电量和分时电价"
       }
     },
     "titleLang": {
