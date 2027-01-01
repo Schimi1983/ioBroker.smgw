@@ -128,6 +128,8 @@ class Smgw extends utils.Adapter {
     /** Read the XML exports of the gateway instead of its web pages */
     private useExport = false;
     private exportRetryAt = 0;
+    /** Why the latest export failed, until the web pages show whether there was anything to export */
+    private exportFailure: string | null = null;
     private failures = 0;
     private stageWord = 'stage';
     private readonly series = new Map<string, Series>();
@@ -432,6 +434,7 @@ class Smgw extends utils.Adapter {
                 parseLogExport,
             );
             entries.push(...(exported ?? (await this.readLogPages(session, from, now.getTime()))));
+            this.judgeExport(entries.length > 0);
         } catch (e) {
             // The review of tomorrow starts here again; the readings are not affected.
             this.logReviewedUntil = from;
@@ -501,8 +504,8 @@ class Smgw extends utils.Adapter {
     }
 
     /**
-     * Asks for an XML export. If the gateway has none or answers with something else, the adapter reads the web pages
-     * until the next day.
+     * Asks for an XML export. If the gateway answers with something else, the caller reads the web pages and passes
+     * what they show to {@link judgeExport}.
      *
      * @param session open session
      * @param fields form fields of the export
@@ -529,10 +532,30 @@ class Smgw extends utils.Adapter {
             }
             reason = e.message;
         }
+        this.exportFailure = `"${fields.action}" of the gateway cannot be used (${reason})`;
+        return null;
+    }
+
+    /**
+     * Decides about a failed export after the web pages were read for the same range. The gateway also answers with
+     * HTTP 500 if the range holds no data, e.g. right after a restart of the adapter. Only if the web pages do show
+     * data, the exports are unusable and the adapter reads the web pages until the next day.
+     *
+     * @param pagesHadData the web pages showed data for the range
+     */
+    private judgeExport(pagesHadData: boolean): void {
+        const failure = this.exportFailure;
+        this.exportFailure = null;
+        if (!failure) {
+            return;
+        }
+        if (!pagesHadData) {
+            this.log.debug(`${failure}, but its web pages show no data for this time either`);
+            return;
+        }
         this.useExport = false;
         this.exportRetryAt = Date.now() + EXPORT_RETRY_MS;
-        this.log.info(`"${fields.action}" of the gateway cannot be used (${reason}), reading its web pages instead`);
-        return null;
+        this.log.info(`${failure}, reading its web pages instead`);
     }
 
     /**
@@ -624,6 +647,7 @@ class Smgw extends utils.Adapter {
                     }
                 }
             }
+            this.judgeExport(newest.size > 0);
         }
         if (invalid > 0) {
             this.log.debug(`${meter.meterId}: ${invalid} readings marked invalid by the gateway were left out`);
@@ -986,6 +1010,7 @@ class Smgw extends utils.Adapter {
                 snapshots.push({ time, registers: sn.registers });
             }
         }
+        this.judgeExport(snapshots.length > 0);
         return snapshots;
     }
 

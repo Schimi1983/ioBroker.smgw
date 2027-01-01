@@ -107,6 +107,10 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (Schimi1983) Fixed: after a restart within the same quarter of an hour the adapter used the web pages of the gateway instead of its XML files until the next day
+
 ### 0.3.0 (2027-01-01)
 
 - (Schimi1983) Newer gateways deliver readings, tariff and log as XML files; the adapter now uses them, which needs fewer requests and shorter logins. Gateways without them are still read through their web pages
