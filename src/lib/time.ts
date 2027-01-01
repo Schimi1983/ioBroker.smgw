@@ -102,6 +102,20 @@ export function formatGatewayTime(date: Date): string {
 }
 
 /**
+ * Start of a query for values from a moment on. The query text has no zone, so during the repeated hour at the end
+ * of summer time the gateway could take it for the later of the two moments and leave out values. The query then
+ * starts before the repeated hour; the caller drops what it already knows.
+ *
+ * @param date moment
+ */
+export function queryStart(date: Date): Date {
+    const hour = 3600_000;
+    const text = formatGatewayTime(date);
+    const repeated = [-hour, hour].some(ms => formatGatewayTime(new Date(date.getTime() + ms)) === text);
+    return repeated ? new Date(date.getTime() - 2 * hour) : date;
+}
+
+/**
  * Start of the German day that contains a moment, shifted by whole days.
  *
  * @param date moment

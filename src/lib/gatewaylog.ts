@@ -1,9 +1,9 @@
 import type { LogEntry } from './ppc/parse';
 
-/** Messages after which the gateway no longer measures (PPC consumer manual, appendix of log messages). */
-const STOPPED = new Set([10098, 10223, 10238, 10259, 10260, 10271]);
-/** "Der Messbetrieb wird wieder aufgenommen." */
-const RESUMED = 10261;
+/** Messages after which the gateway no longer measures (log messages of the PPC consumer manual and of TRuDI). */
+const STOPPED = new Set([10066, 10098, 10223, 10238, 10259, 10260, 10271]);
+/** "Der Messbetrieb wird wieder aufgenommen." and "Normalbetrieb aufgenommen." */
+const RESUMED = new Set([10261, 30300]);
 /** The consumer log reached its maximum size; older entries are overwritten from now on. */
 const LOG_WRAPS = 10253;
 /** A restart stops measuring for a moment; a resume within this time is normal. */
@@ -56,13 +56,13 @@ export function reviewLog(
         if (e.id === LOG_WRAPS) {
             logWraps = true;
         }
-        if (e.id === RESUMED) {
+        if (RESUMED.has(e.id)) {
             measuring = true;
             return;
         }
         if (STOPPED.has(e.id)) {
             measuring = false;
-            const resumedSoon = list.slice(i + 1).some(n => n.e.id === RESUMED && n.t - t <= RESTART_MS);
+            const resumedSoon = list.slice(i + 1).some(n => RESUMED.has(n.e.id) && n.t - t <= RESTART_MS);
             if (e.id === 10260 && resumedSoon) {
                 // short stop during a restart of the gateway
                 return;

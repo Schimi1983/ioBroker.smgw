@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns1:object class_id="7" class_version="1" id="0000636203ff.eppc0200000000.sm" xmlns:ns1="urn:k461-dke-de:profile_generic-1" xmlns:ns2="urn:k461-dke-de:extension-1">
+  <ns1:attributes count="3">
+    <ns2:logical_name id="1">0000636203ff.eppc0200000000.sm</ns2:logical_name>
+    <ns1:capture_objects count="1" id="2">
+      <ns1:capture_object id="1">
+        <ns2:logical_name>01005e3180a3.eppc0200000000.sm</ns2:logical_name>
+        <ns2:class_id>32819</ns2:class_id>
+        <ns2:class_version>0</ns2:class_version>
+        <ns2:attr_reference>0</ns2:attr_reference>
+        <ns2:index_reference>0</ns2:index_reference>
+      </ns1:capture_object>
+    </ns1:capture_objects>
+    <ns1:buffer id="3">
+      <ns1:logbook count="5">
+        <ns1:entry id="1">
+          <ns2:record_number>1919</ns2:record_number>
+          <ns2:parent_record_number>1919</ns2:parent_record_number>
+          <ns2:repetition_counter>1</ns2:repetition_counter>
+          <ns2:event>
+            <ns2:seconds_index>0</ns2:seconds_index>
+            <ns2:timestamp>2027-01-01T17:10:17Z</ns2:timestamp>
+            <ns2:level>INFO</ns2:level>
+            <ns2:type>
+              <ns2:version>1</ns2:version>
+              <ns2:length>0</ns2:length>
+              <ns2:device_type>1</ns2:device_type>
+              <ns2:module>0</ns2:module>
+              <ns2:function>0</ns2:function>
+              <ns2:vendor_id>PPC</ns2:vendor_id>
+              <ns2:event_id>10228</ns2:event_id>
+              <ns2:event_sub_id>0</ns2:event_sub_id>
+            </ns2:type>
+            <ns2:outcome>SUCCESS</ns2:outcome>
+            <ns2:subject_identity>0</ns2:subject_identity>
+            <ns2:message_extensions count="2"><!--Der Endbenutzer mit der ID [Kommunikationsprofil-Id] hat sich auf dem SMGW eingeloggt. Dabei sind folgende Fehler aufgetreten: [Fehler]-->
+              <ns2:message_extension id="1">ecpr000000000000.sm</ns2:message_extension>
+              <ns2:message_extension id="2"></ns2:message_extension>
+            </ns2:message_extensions>
+          </ns2:event>
+        </ns1:entry>
+        <ns1:entry id="4">
+          <ns2:record_number>1916</ns2:record_number>
+          <ns2:parent_record_number>1916</ns2:parent_record_number>
+          <ns2:repetition_counter>1</ns2:repetition_counter>
+          <ns2:event>
+            <ns2:seconds_index>0</ns2:seconds_index>
+            <ns2:timestamp>2027-01-01T16:00:03Z</ns2:timestamp>
+            <ns2:level>INFO</ns2:level>
+            <ns2:type>
+              <ns2:version>1</ns2:version>
+              <ns2:length>0</ns2:length>
+              <ns2:device_type>1</ns2:device_type>
+              <ns2:module>0</ns2:module>
+              <ns2:function>0</ns2:function>
+              <ns2:vendor_id>PPC</ns2:vendor_id>
+              <ns2:event_id>10272</ns2:event_id>
+              <ns2:event_sub_id>0</ns2:event_sub_id>
+            </ns2:type>
+            <ns2:outcome>SUCCESS</ns2:outcome>
+            <ns2:subject_identity>0</ns2:subject_identity>
+            <ns2:message_extensions count="3"><!--Die Tarifstufe des Tarifprofils [TAFProfileName] wurde zum [Datum_Zeit_Umschaltzeitpunkt] auf die Stufe [Tarifstufe] gewechselt.-->
+              <ns2:message_extension id="1">IM4G_TAF2_BEZUG</ns2:message_extension>
+              <ns2:message_extension id="2">2027-01-01.17.00.01.000000</ns2:message_extension>
+              <ns2:message_extension id="3">1</ns2:message_extension>
+            </ns2:message_extensions>
+          </ns2:event>
+        </ns1:entry>
+        <ns1:entry id="20">
+          <ns2:record_number>1900</ns2:record_number>
+          <ns2:parent_record_number>1900</ns2:parent_record_number>
+          <ns2:repetition_counter>1</ns2:repetition_counter>
+          <ns2:event>
+            <ns2:seconds_index>0</ns2:seconds_index>
+            <ns2:timestamp>2027-01-01T01:20:44Z</ns2:timestamp>
+            <ns2:level>INFO</ns2:level>
+            <ns2:type>
+              <ns2:version>1</ns2:version>
+              <ns2:length>0</ns2:length>
+              <ns2:device_type>1</ns2:device_type>
+              <ns2:module>0</ns2:module>
+              <ns2:function>0</ns2:function>
+              <ns2:vendor_id>PPC</ns2:vendor_id>
+              <ns2:event_id>10165</ns2:event_id>
+              <ns2:event_sub_id>0</ns2:event_sub_id>
+            </ns2:type>
+            <ns2:outcome>SUCCESS</ns2:outcome>
+            <ns2:subject_identity>0</ns2:subject_identity>
+            <ns2:message_extensions count="4"><!--Die innerhalb des Zeitraums von [Datum_Zeit_Start] bis [Datum_Zeit_Ende] durch das Tarifprofil [TAFProfileID] erfassten Messwerte wurden an den Marktteilnehmer mit dem Kommunikationsprofil [Kommunikationsprofil-Id] bereitgestellt.-->
+              <ns2:message_extension id="1">2026-12-31.00.00.00.000000</ns2:message_extension>
+              <ns2:message_extension id="2">2027-01-01.00.00.00.000000</ns2:message_extension>
+              <ns2:message_extension id="3">taf079900000000000de0000000000000000000000000000000.sm</ns2:message_extension>
+              <ns2:message_extension id="4">ecpr000000000000.sm</ns2:message_extension>
+            </ns2:message_extensions>
+          </ns2:event>
+        </ns1:entry>
+        <ns1:entry id="61">
+          <ns2:record_number>1859</ns2:record_number>
+          <ns2:parent_record_number>1859</ns2:parent_record_number>
+          <ns2:repetition_counter>1</ns2:repetition_counter>
+          <ns2:event>
+            <ns2:seconds_index>0</ns2:seconds_index>
+            <ns2:timestamp>2026-12-30T19:45:28Z</ns2:timestamp>
+            <ns2:level>INFO</ns2:level>
+            <ns2:type>
+              <ns2:version>1</ns2:version>
+              <ns2:length>0</ns2:length>
+              <ns2:device_type>1</ns2:device_type>
+              <ns2:module>0</ns2:module>
+              <ns2:function>0</ns2:function>
+              <ns2:vendor_id>PPC</ns2:vendor_id>
+              <ns2:event_id>10220</ns2:event_id>
+              <ns2:event_sub_id>0</ns2:event_sub_id>
+            </ns2:type>
+            <ns2:outcome>SUCCESS</ns2:outcome>
+            <ns2:subject_identity>0</ns2:subject_identity>
+            <ns2:message_extensions count="2"><!--Es wurden alle originären Messwerte des Zählers [Zählernummer] gelöscht, die vor dem Zeitpunkt [Zeit] erfasst wurden.-->
+              <ns2:message_extension id="1">1abc0012345678</ns2:message_extension>
+              <ns2:message_extension id="2">2025-09-28.21.45.28.391640</ns2:message_extension>
+            </ns2:message_extensions>
+          </ns2:event>
+        </ns1:entry>
+        <ns1:entry id="62">
+          <ns2:record_number>1858</ns2:record_number>
+          <ns2:parent_record_number>1858</ns2:parent_record_number>
+          <ns2:repetition_counter>1</ns2:repetition_counter>
+          <ns2:event>
+            <ns2:seconds_index>0</ns2:seconds_index>
+            <ns2:timestamp>2026-12-30T19:45:28Z</ns2:timestamp>
+            <ns2:level>INFO</ns2:level>
+            <ns2:type>
+              <ns2:version>1</ns2:version>
+              <ns2:length>0</ns2:length>
+              <ns2:device_type>1</ns2:device_type>
+              <ns2:module>0</ns2:module>
+              <ns2:function>0</ns2:function>
+              <ns2:vendor_id>PPC</ns2:vendor_id>
+              <ns2:event_id>10221</ns2:event_id>
+              <ns2:event_sub_id>0</ns2:event_sub_id>
+            </ns2:type>
+            <ns2:outcome>SUCCESS</ns2:outcome>
+            <ns2:subject_identity>0</ns2:subject_identity>
+            <ns2:message_extensions count="3"><!--Es wurden alle abgeleiteten Messwerte des Auswerteprofils [Profil-Name] (ID: [Profil-ID]) gelöscht, die vor dem Zeitpunkt [Zeit] erfasst wurden.-->
+              <ns2:message_extension id="1">IM4G_TAF01_BEZUG_MON_NEW</ns2:message_extension>
+              <ns2:message_extension id="2">taf019900000000000de0000000000000000000000000000000.sm</ns2:message_extension>
+              <ns2:message_extension id="3">2025-09-28.21.45.28.000000</ns2:message_extension>
+            </ns2:message_extensions>
+          </ns2:event>
+        </ns1:entry>
+      </ns1:logbook>
+    </ns1:buffer>
+  </ns1:attributes>
+</ns1:object>

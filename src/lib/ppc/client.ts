@@ -191,7 +191,7 @@ export class SmgwSession {
      * @param withAuth send session cookie and Digest answer
      */
     private raw(method: 'GET' | 'POST', body: string | null, url = this.url, withAuth = true): Promise<Answer> {
-        const headers: Record<string, string | number> = { Accept: 'text/html' };
+        const headers: Record<string, string | number> = { Accept: 'text/html, */*' };
         if (this.cookie && withAuth) {
             headers.Cookie = this.cookie;
         }

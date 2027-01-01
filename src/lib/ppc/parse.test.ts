@@ -53,6 +53,13 @@ describe('PPC pages', () => {
         assert.equal(values[11].time, '2026-12-16 14:15:01');
     });
 
+    it('reads meter readings of older firmware with a misspelled cell id', () => {
+        const html = page('meterValues.html');
+        const old = html.replaceAll('table_metervalues_col_obis', 'table_metervaleus_col_obis');
+        assert.notEqual(old, html);
+        assert.deepEqual(parseMeterValues(old), parseMeterValues(html));
+    });
+
     it('lists the evaluation profiles', () => {
         assert.deepEqual(
             parseTariffProfiles(page('tariffform.html')).map(p => p.name),

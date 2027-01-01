@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { formatGatewayTime, parseGatewayTime, startOfDay, startOfMonth } from './time';
+import { formatGatewayTime, parseGatewayTime, queryStart, startOfDay, startOfMonth } from './time';
 
 describe('German gateway time', () => {
     it('reads winter and summer time', () => {
@@ -19,5 +19,13 @@ describe('German gateway time', () => {
         assert.equal(startOfMonth(now).toISOString(), '2026-11-30T23:00:00.000Z');
         // day with the change to summer time
         assert.equal(startOfDay(new Date('2026-03-29T12:00:00Z'), 1).toISOString(), '2026-03-29T22:00:00.000Z');
+    });
+
+    it('starts a query before the repeated hour at the end of summer time', () => {
+        const from = (iso: string): string => formatGatewayTime(queryStart(new Date(iso)));
+        assert.equal(from('2026-10-24T23:45:02Z'), '2026-10-25 01:45:02');
+        assert.equal(from('2026-10-25T00:15:02Z'), '2026-10-25 00:15:02', 'first 02:15');
+        assert.equal(from('2026-10-25T01:15:02Z'), '2026-10-25 01:15:02', 'second 02:15');
+        assert.equal(from('2026-10-25T02:00:02Z'), '2026-10-25 03:00:02');
     });
 });

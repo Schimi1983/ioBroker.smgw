@@ -5,6 +5,7 @@
 import * as utils from '@iobroker/adapter-core';
 import { GatewayError, normalizeHost, SmgwSession } from './lib/ppc/client';
 import { LOG_REVIEW_MS, reviewLog, reviewStart } from './lib/gatewaylog';
+import { hasExport, parseExport, parseLogExport } from './lib/ppc/export';
 import {
     averagePowers,
     BOUNDARY_WINDOW_MS,
@@ -24,13 +25,12 @@ import {
     parseTariffProfile,
     parseTariffProfiles,
     parseTarification,
-    type RegisterSnapshot,
     type TariffProfile,
     type TariffProfileRef,
 } from './lib/ppc/parse';
 import { fill, NAMES } from './lib/states';
 import { scheduleText, stageAt } from './lib/tariff';
-import { formatGatewayTime, localParts, parseGatewayTime, startOfDay, startOfMonth } from './lib/time';
+import { formatGatewayTime, localParts, parseGatewayTime, queryStart, startOfDay, startOfMonth } from './lib/time';
 
 /** Time limit for one request to the gateway. */
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -39,8 +39,12 @@ const POLL_OFFSET_MS = 2 * 60_000;
 /** Pause after the gateway reported that the HAN login is locked without naming the remaining time. */
 const LOCKED_PAUSE_MS = 30 * 60_000;
 const ALLOWED_INTERVALS = [15, 30, 60];
-/** Length of one log query; the gateway shows at most 100 entries per query. */
+/** Length of one log query on the web page, which shows at most 100 entries per query. */
 const LOG_CHUNK_MS = 6 * 3600_000;
+/** Length of one query of readings on the web page, which shows at most 100 readings (one day has 96). */
+const VALUES_CHUNK_MS = 24 * 3600_000;
+/** Time until the XML exports are tried again after an answer that could not be read. */
+const EXPORT_RETRY_MS = 24 * 3600_000;
 
 /** What a meter value series measures, by OBIS code. */
 interface SeriesKind {
@@ -73,6 +77,13 @@ interface Series {
     last?: Reading;
     /** Reading at the start of a German calendar day, by "YYYY-MM-DD" */
     starts: Map<string, number>;
+}
+
+/** Registers of a tariff at one moment. */
+interface Snapshot {
+    time: Date;
+    /** kWh per tariff stage */
+    registers: Record<number, number>;
 }
 
 /** Data of one time-variable tariff (one TAF-2 profile) kept between polls. */
@@ -114,6 +125,9 @@ class Smgw extends utils.Adapter {
     /** HAN session of a running poll */
     private session: SmgwSession | null = null;
     private unloading = false;
+    /** Read the XML exports of the gateway instead of its web pages */
+    private useExport = false;
+    private exportRetryAt = 0;
     private failures = 0;
     private stageWord = 'stage';
     private readonly series = new Map<string, Series>();
@@ -279,6 +293,7 @@ class Smgw extends utils.Adapter {
             const start = await session.login();
             await this.rememberCertificate(session.fingerprint);
             const firmware = await this.writeFooter(start);
+            this.useExport = hasExport(firmware) && now.getTime() >= this.exportRetryAt;
             if (firmware !== this.probedFirmware) {
                 this.probedFirmware = firmware;
                 await this.lookForHanApi(session);
@@ -407,22 +422,16 @@ class Smgw extends utils.Adapter {
         const entries: LogEntry[] = [];
         try {
             await session.post({ action: 'logform' });
-            for (let start = from; start < now.getTime(); start += LOG_CHUNK_MS) {
-                const end = Math.min(start + LOG_CHUNK_MS, now.getTime());
-                const page = parseLog(
-                    await session.post({
-                        action: 'log',
-                        from: formatGatewayTime(new Date(start)),
-                        to: formatGatewayTime(new Date(end)),
-                    }),
-                );
-                if (page.length >= 100) {
-                    this.log.debug(
-                        `The gateway log may hold more entries between ${new Date(start).toISOString()} and ${new Date(end).toISOString()}`,
-                    );
-                }
-                entries.push(...page);
-            }
+            const exported = await this.readExport(
+                session,
+                {
+                    action: 'exportLogData',
+                    from: formatGatewayTime(queryStart(new Date(from))),
+                    to: formatGatewayTime(now),
+                },
+                parseLogExport,
+            );
+            entries.push(...(exported ?? (await this.readLogPages(session, from, now.getTime()))));
         } catch (e) {
             // The review of tomorrow starts here again; the readings are not affected.
             this.logReviewedUntil = from;
@@ -461,6 +470,69 @@ class Smgw extends utils.Adapter {
             type: 'boolean',
             role: 'indicator',
         });
+    }
+
+    /**
+     * Reads the consumer log from the web page, for firmware without XML exports.
+     *
+     * @param session open session
+     * @param from start of the range
+     * @param to end of the range
+     */
+    private async readLogPages(session: SmgwSession, from: number, to: number): Promise<LogEntry[]> {
+        const entries: LogEntry[] = [];
+        for (let start = from; start < to; start += LOG_CHUNK_MS) {
+            const end = Math.min(start + LOG_CHUNK_MS, to);
+            const page = parseLog(
+                await session.post({
+                    action: 'log',
+                    from: formatGatewayTime(new Date(start)),
+                    to: formatGatewayTime(new Date(end)),
+                }),
+            );
+            if (page.length >= 100) {
+                this.log.debug(
+                    `The gateway log may hold more entries between ${new Date(start).toISOString()} and ${new Date(end).toISOString()}`,
+                );
+            }
+            entries.push(...page);
+        }
+        return entries;
+    }
+
+    /**
+     * Asks for an XML export. If the gateway has none or answers with something else, the adapter reads the web pages
+     * until the next day.
+     *
+     * @param session open session
+     * @param fields form fields of the export
+     * @param parse parser for the answer
+     * @returns parsed answer; null if the web pages must be read instead
+     */
+    private async readExport<T>(
+        session: SmgwSession,
+        fields: Record<string, string>,
+        parse: (body: string) => T | null,
+    ): Promise<T | null> {
+        if (!this.useExport) {
+            return null;
+        }
+        let reason = 'unknown format';
+        try {
+            const result = parse(await session.post(fields));
+            if (result !== null) {
+                return result;
+            }
+        } catch (e) {
+            if (!(e instanceof GatewayError && e.kind === 'protocol') || this.unloading) {
+                throw e;
+            }
+            reason = e.message;
+        }
+        this.useExport = false;
+        this.exportRetryAt = Date.now() + EXPORT_RETRY_MS;
+        this.log.info(`"${fields.action}" of the gateway cannot be used (${reason}), reading its web pages instead`);
+        return null;
     }
 
     /**
@@ -504,28 +576,54 @@ class Smgw extends utils.Adapter {
         from: Date,
         to: Date,
     ): Promise<Map<string, Reading[]>> {
-        const form = await session.post({ action: 'showMeterValuesForm', mid: meter.mid });
-        const handle = fieldsForAction(form, 'showMeterValues').mid || meter.mid;
-        const page = await session.post({
-            action: 'showMeterValues',
-            mid: handle,
-            from: formatGatewayTime(from),
-            to: formatGatewayTime(to),
-        });
+        const start = queryStart(from);
         const result = new Map<string, Reading[]>();
         let invalid = 0;
-        for (const v of parseMeterValues(page)) {
-            const time = parseGatewayTime(v.time);
-            if (!time) {
-                continue;
-            }
-            if (!v.valid) {
+        const add = (obis: string, time: Date, value: number, valid: boolean): void => {
+            if (!valid) {
                 invalid++;
-                continue;
+                return;
             }
-            const list = result.get(v.obis) ?? [];
-            list.push({ time, value: v.value });
-            result.set(v.obis, list);
+            const list = result.get(obis) ?? [];
+            list.push({ time, value });
+            result.set(obis, list);
+        };
+        const registers = await this.readExport(
+            session,
+            {
+                action: 'exportMeterValues',
+                mid: meter.mid,
+                from: formatGatewayTime(start),
+                to: formatGatewayTime(to),
+            },
+            parseExport,
+        );
+        if (registers) {
+            for (const r of registers) {
+                r.values.forEach(v => add(r.obis, v.time, v.value, v.valid));
+            }
+        } else {
+            const newest = new Map<string, number>();
+            for (let t = start.getTime(); t < to.getTime(); t += VALUES_CHUNK_MS) {
+                const form = await session.post({ action: 'showMeterValuesForm', mid: meter.mid });
+                const page = await session.post({
+                    action: 'showMeterValues',
+                    mid: fieldsForAction(form, 'showMeterValues').mid || meter.mid,
+                    from: formatGatewayTime(new Date(t)),
+                    to: formatGatewayTime(new Date(Math.min(t + VALUES_CHUNK_MS - 1000, to.getTime()))),
+                });
+                // The page lists the newest reading first.
+                for (const v of parseMeterValues(page).reverse()) {
+                    const time = parseGatewayTime(v.time);
+                    if (time) {
+                        // At the end of summer time an hour appears twice without any mark but the order.
+                        const second = time.getTime() <= (newest.get(v.obis) ?? 0);
+                        const at = second ? new Date(time.getTime() + 3600_000) : time;
+                        newest.set(v.obis, at.getTime());
+                        add(v.obis, at, v.value, v.valid);
+                    }
+                }
+            }
         }
         if (invalid > 0) {
             this.log.debug(`${meter.meterId}: ${invalid} readings marked invalid by the gateway were left out`);
@@ -806,12 +904,9 @@ class Smgw extends utils.Adapter {
 
         const snapshots = await this.fetchTarification(session, ref.tid, today, now);
         const current = snapshots[snapshots.length - 1];
-        const store = (list: RegisterSnapshot[], day: Date): void => {
+        const store = (list: Snapshot[], day: Date): void => {
             const from = day.getTime();
-            const hit = list.find(sn => {
-                const time = parseGatewayTime(sn.time)?.getTime() ?? 0;
-                return time >= from && time < from + BOUNDARY_WINDOW_MS;
-            });
+            const hit = list.find(sn => sn.time.getTime() >= from && sn.time.getTime() < from + BOUNDARY_WINDOW_MS);
             if (hit) {
                 tariff.starts.set(dayKey(day), hit.registers);
             }
@@ -836,7 +931,7 @@ class Smgw extends utils.Adapter {
         if (!current) {
             return;
         }
-        const ts = parseGatewayTime(current.time)?.getTime();
+        const ts = current.time.getTime();
         const startToday = tariff.starts.get(dayKey(today));
         const startMonth = tariff.starts.get(dayKey(month));
         for (let stage = 1; stage <= tariff.profile.stages; stage++) {
@@ -866,21 +961,32 @@ class Smgw extends utils.Adapter {
      * @param from start of the range
      * @param to end of the range
      */
-    private async fetchTarification(
-        session: SmgwSession,
-        tid: string,
-        from: Date,
-        to: Date,
-    ): Promise<RegisterSnapshot[]> {
+    private async fetchTarification(session: SmgwSession, tid: string, from: Date, to: Date): Promise<Snapshot[]> {
+        const query = { from: formatGatewayTime(from), to: formatGatewayTime(to) };
+        const registers = await this.readExport(session, { action: 'exportTarification', tid, ...query }, parseExport);
+        if (registers) {
+            const byTime = new Map<number, Record<number, number>>();
+            for (const r of registers) {
+                // The tariff stage is the last group of the OBIS code, e.g. 2 in "1-0:1.8.2".
+                const stage = Number(/\.8\.(\d+)/.exec(r.obis)?.[1] ?? NaN);
+                for (const v of Number.isFinite(stage) ? r.values : []) {
+                    byTime.set(v.time.getTime(), { ...byTime.get(v.time.getTime()), [stage]: v.value });
+                }
+            }
+            return [...byTime.entries()]
+                .sort(([a], [b]) => a - b)
+                .map(([time, values]) => ({ time: new Date(time), registers: values }));
+        }
         const form = await session.post({ action: 'showTarificationForm', tid });
         const handle = fieldsForAction(form, 'showTarification').tid || tid;
-        const page = await session.post({
-            action: 'showTarification',
-            tid: handle,
-            from: formatGatewayTime(from),
-            to: formatGatewayTime(to),
-        });
-        return parseTarification(page);
+        const snapshots: Snapshot[] = [];
+        for (const sn of parseTarification(await session.post({ action: 'showTarification', tid: handle, ...query }))) {
+            const time = parseGatewayTime(sn.time);
+            if (time) {
+                snapshots.push({ time, registers: sn.registers });
+            }
+        }
+        return snapshots;
     }
 
     /**
