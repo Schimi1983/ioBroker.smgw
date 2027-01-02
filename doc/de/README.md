@@ -31,12 +31,30 @@ Der Adapter ist für **Deutschland** gemacht: Smart-Meter-Gateways mit HAN-Schni
 2. Ein **Netzwerkkabel** von der HAN-Buchse des Gateways zu deinem Router oder Switch. Die HAN-Buchse ist die Netzwerkbuchse mit der Aufschrift „HAN“; die Buchsen WAN, LMN oder CLS nicht verwenden.
 
    ![Zähler, Gateway mit HAN-Buchse, Router und ioBroker](../connection.svg)
-3. Die **IP-Adresse** des Gateways. Sie legt der Messstellenbetreiber fest und steht im Schreiben mit den HAN-Zugangsdaten. PPC-Gateways haben ab Werk `192.168.1.200`, andere z. B. `192.168.178.200` oder `192.168.168.168`. Liegt sie nicht in deinem Heimnetz, gib dem ioBroker-Rechner eine zweite Adresse aus diesem Bereich oder richte in deinem Router eine Route ein. Hat der Messstellenbetreiber das Gateway auf DHCP gestellt, vergibt dein Router die Adresse; sie steht dann in der Geräteliste des Routers.
+3. Die **IP-Adresse** des Gateways. Sie legt der Messstellenbetreiber fest und steht im Schreiben mit den HAN-Zugangsdaten. PPC-Gateways haben ab Werk `192.168.1.200`, andere z. B. `192.168.178.200` oder `192.168.168.168`. Liegt sie nicht in deinem Heimnetz, lies [Gateway in einem anderen Adressbereich](#gateway-in-einem-anderen-adressbereich). Hat der Messstellenbetreiber das Gateway auf DHCP gestellt, vergibt dein Router die Adresse; sie steht dann in der Geräteliste des Routers.
 4. **ioBroker** mit Node.js 22 oder neuer, js-controller 6.0.11 oder neuer und Admin 7.6.20 oder neuer.
 
 So prüfst du, ob es klappt: Öffne `https://<Adresse des Gateways>` im Browser. Nach einer Warnung zum Zertifikat (normal, das Gateway nutzt ein eigenes Zertifikat) fragt es nach Benutzername und Passwort. Das Gateway antwortet nicht auf `ping`, ein fehlgeschlagener Ping sagt also nichts.
 
 Manche Messstellenbetreiber erlauben den HAN-Zugang nur mit ihrer Software TRuDI oder bieten gar keine Web-Anmeldung an. Dann kann sich der Adapter nicht anmelden; frag in dem Fall deinen Messstellenbetreiber.
+
+### Gateway in einem anderen Adressbereich
+
+Dein Heimnetz verwendet oft Adressen wie `192.168.178.x`, das Gateway hat aber eine feste Adresse wie `192.168.1.200`. Dann erreicht ioBroker es noch nicht. So verbindest du beide:
+
+1. Stecke das Kabel von der HAN-Buchse in denselben Router oder Switch, an dem auch der ioBroker-Rechner hängt.
+2. Gib dem ioBroker-Rechner eine **zweite** Adresse aus dem Bereich des Gateways, z. B. `192.168.1.10` mit der Netzmaske `255.255.255.0`. Seine bisherige Adresse behält er. Die letzte Zahl ist frei wählbar, solange sie noch nicht vergeben ist.
+3. Trage im Adapter die Adresse des Gateways ein (`192.168.1.200`), nicht die neue.
+
+Zum Ausprobieren unter Linux ersetzt du `eth0` durch den Namen deiner Netzwerkschnittstelle (`ip -br addr` zeigt ihn an). Nach dem nächsten Neustart ist die Adresse wieder weg. Wenn alles klappt, trage sie in den Netzwerkeinstellungen deines Systems dauerhaft ein.
+
+```bash
+sudo ip addr add 192.168.1.10/24 dev eth0
+```
+
+Läuft ioBroker in einer virtuellen Maschine, braucht die virtuelle Maschine die zweite Adresse, nicht der Rechner, auf dem sie läuft.
+
+Eine Route im Router (z. B. FRITZ!Box) reicht allein nicht: Sie braucht ein Gerät, das in beiden Netzen hängt und die Daten weiterleitet.
 
 ## Einstellungen
 
