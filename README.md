@@ -110,6 +110,7 @@ Bug reports and ideas in the [issues](https://github.com/Schimi1983/ioBroker.smg
 ### **WORK IN PROGRESS**
 
 - (Schimi1983) Fixed: after a restart within the same quarter of an hour the adapter used the web pages of the gateway instead of its XML files until the next day
+- (Schimi1983) If the gateway has no reading for midnight (e.g. because it was restarting), the adapter calculates it from the readings before and after, so that today, yesterday and this month are still shown
 
 ### 0.3.0 (2027-01-01)
 

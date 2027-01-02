@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { averagePowers, boundaryReading, consumption, readingRanges } from './energy';
+import { averagePowers, boundaryReading, consumption, openingValue, readingRanges } from './energy';
 
 const at = (iso: string, value: number): { time: Date; value: number } => ({ time: new Date(iso), value });
 
@@ -61,5 +61,46 @@ describe('energy', () => {
         assert.equal(r?.value, 1);
         assert.ok(Math.abs(consumption(4419.0372, 4409.7077)! - 9.33) <= 0.001);
         assert.equal(consumption(1, undefined), null);
+    });
+
+    describe('openingValue', () => {
+        // 2026-12-16 00:00 in Germany
+        const day = new Date('2026-12-15T23:00:00Z');
+
+        it('takes the reading at midnight if there is one', () => {
+            const list = [
+                at('2026-12-15T22:45:01Z', 1),
+                at('2026-12-15T23:00:01Z', 1.5),
+                at('2026-12-15T23:15:01Z', 4),
+            ];
+            assert.equal(openingValue(list, day), 1.5);
+        });
+
+        it('calculates a missing one from the readings next to it', () => {
+            const list = [
+                at('2026-12-15T23:30:01Z', 9),
+                at('2026-12-15T23:15:01Z', 4),
+                at('2026-12-15T22:45:01Z', 1),
+                at('2026-12-15T22:30:01Z', 0),
+            ];
+            assert.ok(Math.abs(openingValue(list, day)! - 2.5) < 0.01);
+        });
+
+        it('weights the neighbours by their distance', () => {
+            const value = openingValue([at('2026-12-15T22:45:01Z', 10), at('2026-12-15T23:45:01Z', 14)], day);
+            assert.ok(Math.abs(value! - 11) < 0.01);
+        });
+
+        it('fills seven missing quarter hours, but not eight', () => {
+            const before = at('2026-12-15T22:45:01Z', 1);
+            assert.notEqual(openingValue([before, at('2026-12-16T00:45:03Z', 9)], day), undefined);
+            assert.equal(openingValue([before, at('2026-12-16T01:00:01Z', 9)], day), undefined);
+        });
+
+        it('leaves it open without a reading on both sides or after a meter change', () => {
+            assert.equal(openingValue([at('2026-12-15T22:45:01Z', 1)], day), undefined);
+            assert.equal(openingValue([at('2026-12-15T23:15:01Z', 1)], day), undefined);
+            assert.equal(openingValue([at('2026-12-15T22:45:01Z', 9), at('2026-12-15T23:15:01Z', 1)], day), undefined);
+        });
     });
 });
