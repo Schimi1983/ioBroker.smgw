@@ -38,12 +38,30 @@ The adapter is made for **Germany**: smart meter gateways with a HAN interface o
 2. A **network cable** from the HAN socket of the gateway to your router or switch. The HAN socket is the network socket labelled "HAN"; do not use the sockets labelled WAN, LMN or CLS.
 
    ![Meter, gateway with HAN socket, router and ioBroker](doc/connection.svg)
-3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. PPC gateways use `192.168.1.200` from the factory, others e.g. `192.168.178.200` or `192.168.168.168`. If it is not in your home network, give the ioBroker host a second address in that range or add a route in your router. If the meter operator switched the gateway to DHCP, your router assigns the address; look it up in the router.
+3. The **IP address** of the gateway. The meter operator sets it; you find it in the letter with the HAN access data. PPC gateways use `192.168.1.200` from the factory, others e.g. `192.168.178.200` or `192.168.168.168`. If it is not in your home network, see [Gateway in another address range](#gateway-in-another-address-range). If the meter operator switched the gateway to DHCP, your router assigns the address; look it up in the router.
 4. **ioBroker** with Node.js 22 or newer, js-controller 6.0.11 or newer and Admin 7.6.20 or newer.
 
 Test whether it works: open `https://<address of the gateway>` in a browser. After a warning about the certificate (normal, the gateway uses its own certificate) it asks for user name and password. The gateway does not answer `ping`, so a failed ping says nothing.
 
 Some meter operators allow the HAN access only with their TRuDI software or do not offer a web login at all. Then the adapter cannot log in; ask your meter operator.
+
+### Gateway in another address range
+
+Your home network often uses addresses such as `192.168.178.x`, while the gateway has a fixed address such as `192.168.1.200`. Then ioBroker cannot reach it yet. This is how to connect them:
+
+1. Plug the cable from the HAN socket into the same router or switch that the ioBroker host is connected to.
+2. Give the ioBroker host a **second** address in the range of the gateway, e.g. `192.168.1.10` with the netmask `255.255.255.0`. It keeps its present address. Any last number that is not in use will do.
+3. In the adapter, enter the address of the gateway (`192.168.1.200`), not the new one.
+
+To try it on Linux, replace `eth0` with the name of your network interface (shown by `ip -br addr`). The address is gone after the next restart; if everything works, add it permanently in the network settings of your system.
+
+```bash
+sudo ip addr add 192.168.1.10/24 dev eth0
+```
+
+If ioBroker runs in a virtual machine, the virtual machine needs the second address, not the computer it runs on.
+
+A route in the router (e.g. FRITZ!Box) alone is not enough: it needs a device that is in both networks and forwards the data.
 
 ## Settings
 
