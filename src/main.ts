@@ -9,8 +9,9 @@ import { hasExport, parseExport, parseLogExport } from './lib/ppc/export';
 import {
     averagePowers,
     BOUNDARY_WINDOW_MS,
-    boundaryReading,
     consumption,
+    NEIGHBOUR_WINDOW_MS,
+    openingValue,
     type Reading,
     readingRanges,
 } from './lib/energy';
@@ -77,6 +78,8 @@ interface Series {
     last?: Reading;
     /** Reading at the start of a German calendar day, by "YYYY-MM-DD" */
     starts: Map<string, number>;
+    /** Starts the gateway has no readings for, with the day of the last search, which is repeated once a day */
+    searched: Map<string, string>;
 }
 
 /** Registers of a tariff at one moment. */
@@ -686,31 +689,44 @@ class Smgw extends utils.Adapter {
 
         for (const [obis, readings] of fresh) {
             const s = this.getSeries(mKey, obis);
+            const kind = seriesKind(obis);
+            if (kind) {
+                s.last ??= restored.get(kind.key);
+                restored.delete(kind.key);
+            }
             for (const day of [today, yesterday, month]) {
-                const b = boundaryReading(readings, day);
-                if (b) {
-                    s.starts.set(dayKey(day), b.value);
+                const value = openingValue(s.last ? [s.last, ...readings] : readings, day);
+                if (value !== undefined && !s.starts.has(dayKey(day))) {
+                    s.starts.set(dayKey(day), value);
                 }
             }
         }
 
         // Opening readings that are not known yet (e.g. after a restart): one small query each.
+        // It includes the readings around midnight, in case the one at midnight is missing.
         for (const day of [today, yesterday, month]) {
-            const series = [...fresh.keys()].map(obis => this.getSeries(mKey, obis));
-            if (series.length === 0 || series.every(s => s.starts.has(dayKey(day)))) {
+            const key = dayKey(day);
+            const open = [...fresh.keys()]
+                .map(obis => this.getSeries(mKey, obis))
+                .filter(s => !s.starts.has(key) && s.searched.get(key) !== dayKey(today));
+            if (open.length === 0) {
                 continue;
             }
+            const end = day.getTime() + NEIGHBOUR_WINDOW_MS;
             const window = await this.fetchValues(
                 session,
                 meter,
-                day,
-                new Date(day.getTime() + BOUNDARY_WINDOW_MS - 1000),
+                new Date(day.getTime() - NEIGHBOUR_WINDOW_MS),
+                new Date(Math.min(end, now.getTime())),
             );
             for (const [obis, readings] of window) {
-                const b = boundaryReading(readings, day);
-                if (b) {
-                    this.getSeries(mKey, obis).starts.set(dayKey(day), b.value);
+                const value = openingValue(readings, day);
+                if (value !== undefined) {
+                    this.getSeries(mKey, obis).starts.set(key, value);
                 }
+            }
+            if (end < now.getTime()) {
+                open.filter(s => !s.starts.has(key)).forEach(s => s.searched.set(key, dayKey(today)));
             }
         }
 
@@ -722,13 +738,13 @@ class Smgw extends utils.Adapter {
                 continue;
             }
             const s = this.getSeries(mKey, obis);
-            s.last ??= restored.get(kind.key);
-            restored.delete(kind.key);
             const newer = readings.filter(r => !s.last || r.time.getTime() > s.last.time.getTime());
             await this.writeSeries(mKey, meter.meterId, kind, s, newer);
-            for (const k of s.starts.keys()) {
-                if (!keep.has(k)) {
-                    s.starts.delete(k);
+            for (const days of [s.starts, s.searched]) {
+                for (const k of days.keys()) {
+                    if (!keep.has(k)) {
+                        days.delete(k);
+                    }
                 }
             }
             if (newer.length > 0) {
@@ -791,7 +807,7 @@ class Smgw extends utils.Adapter {
         const key = `${mKey}|${obis}`;
         let s = this.series.get(key);
         if (!s) {
-            s = { starts: new Map() };
+            s = { starts: new Map(), searched: new Map() };
             this.series.set(key, s);
         }
         return s;

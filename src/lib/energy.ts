@@ -8,6 +8,13 @@ export interface Reading {
 /** Window after midnight in which the gateway stores the reading that opens a day (it writes hh:00:01). */
 export const BOUNDARY_WINDOW_MS = 15 * 60_000;
 
+/**
+ * How far from midnight a reading may lie to calculate a missing opening reading: seven quarter hours, plus a minute
+ * because the gateway writes a few seconds late.
+ */
+export const NEIGHBOUR_WINDOW_MS = 7 * 15 * 60_000 + 60_000;
+/** Longest distance of the two readings around a gap that is filled: seven missing quarter hours in a row. */
+const MAX_GAP_MS = 8 * 15 * 60_000 + 60_000;
 /** Longest distance of two readings that still counts as a quarter hour (the gateway writes a few seconds late). */
 const QUARTER_HOUR_MAX_MS = 20 * 60_000;
 /** How far back missed readings are fetched after a long outage. */
@@ -77,6 +84,40 @@ export function boundaryReading(readings: Reading[], start: Date): Reading | und
     return readings
         .filter(r => r.time.getTime() >= from && r.time.getTime() < from + BOUNDARY_WINDOW_MS)
         .sort((a, b) => a.time.getTime() - b.time.getTime())[0];
+}
+
+/**
+ * Meter reading at the start of a period in kWh. If the gateway has no reading for that moment (e.g. because it was
+ * restarting), it is calculated in a straight line from the readings before and after the gap. That is not done for
+ * more than seven missing quarter hours or with a falling meter reading (meter change).
+ *
+ * @param readings readings in any order
+ * @param start start of the period (midnight)
+ */
+export function openingValue(readings: Reading[], start: Date): number | undefined {
+    const exact = boundaryReading(readings, start);
+    if (exact) {
+        return exact.value;
+    }
+    const at = start.getTime();
+    let before: Reading | undefined;
+    let after: Reading | undefined;
+    for (const r of readings) {
+        const time = r.time.getTime();
+        if (time < at) {
+            before = before && before.time.getTime() > time ? before : r;
+        } else {
+            after = after && after.time.getTime() < time ? after : r;
+        }
+    }
+    if (!before || !after || after.value < before.value) {
+        return undefined;
+    }
+    const gap = after.time.getTime() - before.time.getTime();
+    if (gap > MAX_GAP_MS) {
+        return undefined;
+    }
+    return before.value + ((after.value - before.value) * (at - before.time.getTime())) / gap;
 }
 
 /**
